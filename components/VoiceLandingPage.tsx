@@ -260,7 +260,7 @@ const VoiceLandingPage: React.FC = () => {
               </div>
             </div>
             <div className="bg-[#221E17] border border-[#373226] rounded-[8px] p-9">
-              <div className="text-[1.4rem] font-extrabold tracking-[-0.02em] mb-2 text-white">Start your free 14-day pilot</div>
+              <div className="text-[1.4rem] font-extrabold tracking-[-0.02em] mb-2 text-white">Request your free 14-day pilot</div>
               <p className="text-[0.88rem] text-[#B7B1A4] mb-6">Tell us a little about your business. We'll be in touch to arrange your kickoff call.</p>
               {submitted ? (
                 <div className="text-center py-12" role="status">

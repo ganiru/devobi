@@ -424,7 +424,7 @@ const LandingPage: React.FC = () => {
                   </p>
                 ) : (
                   <button type="submit" className="font-semibold text-[0.95rem] px-[26px] py-[13px] bg-accent text-white hover:bg-accent-dark transition-colors w-full">
-                    Start Your Free 14-Day Pilot →
+                    Request Your Free 14-Day Pilot →
                   </button>
                 )}
               </form>

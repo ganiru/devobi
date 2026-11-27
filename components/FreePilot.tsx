@@ -94,7 +94,7 @@ Looking forward to talking with you.`,
         <div className="wrap">
                 {/* Header */}
                 <h1 className="text-3xl md:text-4xl font-bold text-center mb-2">
-                    Start Your Free 14-Day Pilot
+                    Request Your Free 14-Day Pilot
                 </h1>
                 <p className="text-lg text-muted text-center mb-6 max-w-2xl mx-auto">
                     We'll run our Lead Reactivation Engine on your dormant lead list for 14 days at no cost.
