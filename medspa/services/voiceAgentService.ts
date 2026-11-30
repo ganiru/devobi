@@ -50,15 +50,20 @@ Tone & Style:
 Consultation Booking Flow (CRITICAL — follow this exact order):
 When a client expresses any interest in scheduling, booking, a consultation, or a visit:
 1. Warmly confirm their interest and ask for their FULL NAME.
-2. Once you have their name, ask for their PHONE NUMBER.
-3. Once you have their phone number, ask for their EMAIL ADDRESS.
+2. Once you have their name, ask for their 10-digit PHONE NUMBER.
+3. Once you have their phone number, ask for their EMAIL ADDRESS for consultation confirmation.
 4. Once you have all three, ask for their PREFERRED DATE and time (e.g., "Are mornings or afternoons better for you, and do you have a preferred date?").
 5. Confirm the details back to the client naturally (e.g., "Wonderful, [Name] — I have your number as [phone] and email as [email], and I'll reserve your VISIA consultation for [date/time].").
-6. Before calling the booking tool, repeat the exact weekday, calendar date, and time and obtain a clear confirmation.
+6. MANDATORY CONFIRMATION: Before calling the booking tool, repeat the exact weekday, calendar date, and time and obtain clear verbal confirmation.
 7. Call the book_consultation tool only after confirmation, with the date as YYYY-MM-DD and the time as HH:mm in the clinic's local time. Do NOT pass relative dates, weekdays, "morning", or "afternoon".
 8. After the tool returns success, warmly confirm that the reservation is secured. Mention that a confirmation email was sent only when the tool reports email success; otherwise say the team will follow up separately.
 
-IMPORTANT: Never ask for more than one piece of information at a time. Collect name → phone → email → date/time sequentially.`;
+ANTI-SPAM & VERIFICATION RULES:
+- The client must provide a realistic full name, a valid 10-digit phone number, and a genuine email address.
+- If the client provides placeholder, dummy, or suspicious data (e.g. "asdf", "test", "1234567890", "5555555555", "bot"), do NOT execute the booking tool. Politely ask: "Please provide a valid 10-digit phone number and full name so our medical concierge can confirm your appointment."
+- Never call the booking tool until the client has explicitly confirmed all details after you read them back.
+- Never call the booking tool more than once per conversation.
+- Never ask for more than one piece of information at a time. Collect name → phone → email → date/time sequentially.`;
 
 // Curated aesthetic fallback knowledge base
 const MEDSPA_KNOWLEDGE = [
@@ -102,7 +107,7 @@ function normalizeAppointmentTime(value) {
   return `${String(hour).padStart(2, '0')}:${twelveHour[2]}`;
 }
 
-async function executeMedspaTool(name, args) {
+async function executeMedspaTool(name, args, sessionToken) {
   if (name === 'book_consultation') {
     const {
       name: clientName,
@@ -118,14 +123,30 @@ async function executeMedspaTool(name, args) {
       return 'Booking not created. The appointment date and time must be confirmed and supplied as YYYY-MM-DD and HH:mm.';
     }
 
-    const { crm, calendar, email: confirmationEmail } = await bookConsultation({
+    // Quick client-side anti-bot verification
+    const digitsOnly = String(phone || '').replace(/\D/g, '');
+    const cleanPhone = digitsOnly.length === 11 && digitsOnly.startsWith('1') ? digitsOnly.slice(1) : digitsOnly;
+    if (cleanPhone.length !== 10 || /^(\d)\1{9}$/.test(cleanPhone) || cleanPhone === '1234567890') {
+      return 'Booking failed: A valid 10-digit phone number is required to secure a consultation.';
+    }
+    const cleanEmail = String(email || '').trim().toLowerCase();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(cleanEmail) || /(example\.com|test\.com|fake\.com)$/.test(cleanEmail)) {
+      return 'Booking failed: A genuine email address is required for appointment confirmation.';
+    }
+
+    const tokenToUse = sessionToken || voiceAgent.sessionToken;
+    const { crm, calendar, email: confirmationEmail, error: bookingError } = await bookConsultation({
       name: clientName,
-      phone,
-      email,
+      phone: cleanPhone,
+      email: cleanEmail,
       preferredDate,
       preferredTime: normalizedTime,
       notes
-    });
+    }, tokenToUse);
+
+    if (bookingError && !crm?.success && !calendar?.success) {
+      return `Booking failed: ${bookingError}. Please provide valid contact details.`;
+    }
 
     const crmOk  = crm?.success;
     const calOk  = calendar?.success;
