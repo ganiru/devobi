@@ -60,6 +60,34 @@ function normalizeAppointmentTime(value) {
   return `${String(hour).padStart(2, '0')}:${twelveHour[2]}`;
 }
 
+export async function getRecaptchaToken(action = 'voice_session'): Promise<string | null> {
+  if (typeof window === 'undefined') return null;
+  const siteKey = (process.env as any).RECAPTCHA_KEY;
+  if (!siteKey) return null;
+
+  try {
+    const w = window as any;
+    if (w.grecaptcha?.execute) {
+      return await w.grecaptcha.execute(siteKey, { action });
+    }
+    if (w.grecaptcha?.ready) {
+      return await new Promise<string | null>((resolve) => {
+        w.grecaptcha.ready(async () => {
+          try {
+            const token = await w.grecaptcha.execute(siteKey, { action });
+            resolve(token);
+          } catch {
+            resolve(null);
+          }
+        });
+      });
+    }
+  } catch (err) {
+    console.warn('[reCAPTCHA] Token retrieval failed:', err);
+  }
+  return null;
+}
+
 /**
  * @typedef {Object} VoiceAgentConfig
  * @property {string} siteKey            localStorage namespace, e.g. 'joes' | 'elevation'
@@ -109,6 +137,7 @@ class VoiceAgentService {
     this.openaiMicStream = null;
     this.remoteAudioElement = null;
     this.currentOpenAIResponseId = null;
+    this.sessionToken = null;
 
     // Live turn transcript streaming buffers
     this.currentModelTurnId = null;
@@ -424,13 +453,20 @@ class VoiceAgentService {
     }, 10000);
 
     try {
-      // 1. Mint a short-lived client secret via our backend.
-      const tokenResponse = await fetch(this.runtimeConfig.openaiSessionEndpoint, { method: 'POST' });
+      // 1. Mint a short-lived client secret via our backend with anti-bot reCAPTCHA verification.
+      const recaptchaToken = await getRecaptchaToken('voice_session');
+      const tokenResponse = await fetch(this.runtimeConfig.openaiSessionEndpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ recaptchaToken })
+      });
       if (!tokenResponse.ok) {
-        throw new Error(`Failed to get realtime session token (HTTP ${tokenResponse.status})`);
+        const errJson = await tokenResponse.json().catch(() => null);
+        throw new Error(errJson?.error || `Failed to get realtime session token (HTTP ${tokenResponse.status})`);
       }
-      const { clientSecret, model } = await tokenResponse.json();
+      const { clientSecret, model, sessionToken } = await tokenResponse.json();
       if (!clientSecret) throw new Error('No client secret returned by server.');
+      this.sessionToken = sessionToken || null;
 
       // 2. Set up the peer connection + local mic track.
       const pc = new RTCPeerConnection();
@@ -670,7 +706,7 @@ class VoiceAgentService {
 
     let output;
     try {
-      output = await this.config.executeTool(name, args);
+      output = await this.config.executeTool(name, args, this.sessionToken);
     } catch (err) {
       console.error('[OpenAIRealtime] executeTool error:', err);
       output = `Error: ${err.message}`;
@@ -769,7 +805,7 @@ class VoiceAgentService {
 
     for (const call of functionCalls) {
       try {
-        const result = await this.config.executeTool(call.name, call.args);
+        const result = await this.config.executeTool(call.name, call.args, this.sessionToken);
         functionResponses.push({ id: call.id, name: call.name, response: { output: result } });
       } catch (err) {
         functionResponses.push({ id: call.id, name: call.name, response: { output: `Error: ${err.message}` } });

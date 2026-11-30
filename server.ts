@@ -3,7 +3,8 @@ import cors from 'cors';
 import compression from 'compression';
 import helmet from 'helmet';
 import multer from 'multer';
-import { randomUUID } from 'crypto';
+import crypto, { randomUUID } from 'crypto';
+import rateLimit from 'express-rate-limit';
 import dotenv from 'dotenv';
 import { GoogleGenAI } from "@google/genai";
 import { google } from 'googleapis';
@@ -25,6 +26,7 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 const app = express();
+app.set('trust proxy', 1);
 const port = process.env.PORT || 3001;
 
 const sendMailWebhook = 'https://n8n-production-6955.up.railway.app/webhook/3969361d-c5df-41d0-8db8-265bf071f73d';
@@ -768,15 +770,188 @@ app.post('/api/send-mail', async (req, res) => {
     }
 });
 
+// --- Voice Agent Anti-Bot, Rate Limiting & Verification Infrastructure ---
+const VOICE_SESSION_SECRET = process.env.SESSION_SECRET || process.env.OPENAI_API_KEY || 'devobi-voice-session-salt-2026';
+const RECAPTCHA_SECRET_KEY = process.env.RECAPTCHA_SECRET_KEY || '';
+const RECAPTCHA_VERIFY_URL = 'https://www.google.com/recaptcha/api/siteverify';
+
+// Track used voice session tokens to enforce single-use booking per call
+const usedVoiceSessionTokens = new Map<string, number>();
+
+// Clean up expired nonces every 10 minutes
+setInterval(() => {
+    const now = Date.now();
+    for (const [nonce, expiresAt] of usedVoiceSessionTokens.entries()) {
+        if (now > expiresAt) {
+            usedVoiceSessionTokens.delete(nonce);
+        }
+    }
+}, 10 * 60 * 1000).unref();
+
+function createVoiceSessionToken(siteKey: string): string {
+    const expiresAt = Date.now() + 20 * 60 * 1000; // 20 minutes validity
+    const nonce = crypto.randomBytes(16).toString('hex');
+    const payload = `${siteKey}:${expiresAt}:${nonce}`;
+    const signature = crypto.createHmac('sha256', VOICE_SESSION_SECRET).update(payload).digest('hex');
+    return Buffer.from(JSON.stringify({ siteKey, expiresAt, nonce, signature })).toString('base64url');
+}
+
+function verifyAndConsumeVoiceSessionToken(token: string | undefined, expectedSiteKey: string): { ok: boolean; reason?: string } {
+    if (!token) {
+        return { ok: false, reason: 'missing_session_token' };
+    }
+    try {
+        const decoded = JSON.parse(Buffer.from(token, 'base64url').toString('utf8'));
+        if (!decoded || !decoded.expiresAt || !decoded.signature || !decoded.siteKey || !decoded.nonce) {
+            return { ok: false, reason: 'malformed_token' };
+        }
+        if (decoded.siteKey !== expectedSiteKey) {
+            return { ok: false, reason: 'invalid_site' };
+        }
+        if (Date.now() > decoded.expiresAt) {
+            return { ok: false, reason: 'session_expired' };
+        }
+        const payload = `${decoded.siteKey}:${decoded.expiresAt}:${decoded.nonce}`;
+        const expectedSig = crypto.createHmac('sha256', VOICE_SESSION_SECRET).update(payload).digest('hex');
+        if (!crypto.timingSafeEqual(Buffer.from(decoded.signature), Buffer.from(expectedSig))) {
+            return { ok: false, reason: 'invalid_signature' };
+        }
+        if (usedVoiceSessionTokens.has(decoded.nonce)) {
+            return { ok: false, reason: 'token_already_used' };
+        }
+        // Mark as consumed
+        usedVoiceSessionTokens.set(decoded.nonce, decoded.expiresAt);
+        return { ok: true };
+    } catch {
+        return { ok: false, reason: 'invalid_format' };
+    }
+}
+
+async function verifyGoogleRecaptcha(token?: string, remoteIp?: string): Promise<{ ok: boolean; score?: number; reason?: string }> {
+    if (!RECAPTCHA_SECRET_KEY) {
+        // If secret key is not yet configured, allow session creation in staging/dev
+        return { ok: true };
+    }
+    if (!token) return { ok: false, reason: 'missing_token' };
+
+    const body = new URLSearchParams({ secret: RECAPTCHA_SECRET_KEY, response: token });
+    if (remoteIp) body.set('remoteip', remoteIp);
+
+    try {
+        const response = await fetch(RECAPTCHA_VERIFY_URL, {
+            method: 'POST',
+            body,
+            signal: AbortSignal.timeout(8000),
+        });
+        if (!response.ok) {
+            console.error('[reCAPTCHA] Siteverify returned HTTP', response.status);
+            return { ok: false, reason: 'unavailable' };
+        }
+        const result = (await response.json()) as { success?: boolean; score?: number; 'error-codes'?: string[] };
+        if (result.success !== true) {
+            console.warn('[reCAPTCHA] Token rejected:', (result['error-codes'] || []).join(',') || 'no codes');
+            return { ok: false, reason: 'rejected' };
+        }
+        if (typeof result.score === 'number' && result.score < 0.3) {
+            console.warn(`[reCAPTCHA] Low bot score: ${result.score}`);
+            return { ok: false, score: result.score, reason: 'low_score' };
+        }
+        return { ok: true, score: result.score };
+    } catch (error) {
+        console.error('[reCAPTCHA] Verification failed:', error instanceof Error ? error.message : error);
+        return { ok: false, reason: 'unavailable' };
+    }
+}
+
+function validateLeadInput(data: any): { valid: boolean; error?: string } {
+    if (!data || typeof data !== 'object') {
+        return { valid: false, error: 'Missing appointment data.' };
+    }
+    const name = String(data.name || '').trim();
+    const phone = String(data.phone || '').replace(/\D/g, '');
+    const email = String(data.email || '').trim().toLowerCase();
+
+    if (name.length < 2 || name.length > 80) {
+        return { valid: false, error: 'Please provide a valid full name.' };
+    }
+    if (/^(test|testing|asdf|qwerty|none|bot|fake|sample|dummy|demo|null|undefined)$/i.test(name)) {
+        return { valid: false, error: 'Please provide a legitimate customer name.' };
+    }
+
+    const normalizedPhone = phone.length === 11 && phone.startsWith('1') ? phone.slice(1) : phone;
+    if (normalizedPhone.length !== 10) {
+        return { valid: false, error: 'Please provide a valid 10-digit phone number.' };
+    }
+    if (/^(\d)\1{9}$/.test(normalizedPhone) || normalizedPhone === '1234567890' || normalizedPhone === '0123456789' || normalizedPhone === '9876543210') {
+        return { valid: false, error: 'Please provide a valid, reachable phone number.' };
+    }
+
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
+        return { valid: false, error: 'Please provide a valid email address.' };
+    }
+    const domain = email.split('@')[1];
+    const blockedDomains = ['example.com', 'test.com', 'fake.com', 'mailinator.com', 'tempmail.com', 'throwaway.com'];
+    if (blockedDomains.includes(domain)) {
+        return { valid: false, error: 'Disposable and test email addresses are not accepted.' };
+    }
+
+    return { valid: true };
+}
+
+// Rate limiters for voice sessions and CRM bookings
+const voiceSessionLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000, // 15 mins
+    max: 8, // max 8 sessions per 15 mins per IP
+    standardHeaders: true,
+    legacyHeaders: false,
+    message: { success: false, error: 'Too many voice sessions initiated from your network. Please wait a few minutes before trying again.' },
+});
+
+const crmBookingLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000, // 15 mins
+    max: 4, // max 4 booking submissions per 15 mins per IP
+    standardHeaders: true,
+    legacyHeaders: false,
+    message: { success: false, error: 'Too many booking attempts from this network. Please contact us directly.' },
+});
+
 // Medspa CRM booking endpoint -- leads land in the Medspa_Leads worksheet
-app.post('/api/medspa/crm', async (req, res) => {
+app.post('/api/medspa/crm', crmBookingLimiter, async (req, res) => {
     try {
         switch (req.body.action) {
-            case 'book_consultation':
+            case 'book_consultation': {
+                const validation = validateLeadInput(req.body.data);
+                if (!validation.valid) {
+                    return res.status(400).json({ success: false, error: validation.error });
+                }
+
+                const sessionToken = (req.headers['x-voice-session-token'] as string) || req.body.sessionToken;
+                const recaptchaToken = req.body.recaptchaToken;
+
+                if (sessionToken) {
+                    const sessionCheck = verifyAndConsumeVoiceSessionToken(sessionToken, 'elevation');
+                    if (!sessionCheck.ok) {
+                        return res.status(401).json({
+                            success: false,
+                            error: sessionCheck.reason === 'token_already_used'
+                                ? 'An appointment has already been submitted for this session.'
+                                : 'Invalid or expired voice session. Please restart the call to book.'
+                        });
+                    }
+                } else if (recaptchaToken) {
+                    const recaptchaCheck = await verifyGoogleRecaptcha(recaptchaToken, requestIp(req));
+                    if (!recaptchaCheck.ok) {
+                        return res.status(403).json({ success: false, error: 'Verification challenge failed. Please try again.' });
+                    }
+                } else {
+                    return res.status(401).json({ success: false, error: 'Unauthorized: Booking requires a verified session.' });
+                }
+
                 return res.json(await bookConsultation({
                     ...req.body.data,
                     companyName: req.body.data.companyName || 'ÉLÉVATION MedSpa'
                 }, 'Medspa_Leads'));
+            }
             case 'add_crm_lead':
                 return res.json(await addCRMLead({
                     ...req.body.data,
@@ -794,16 +969,43 @@ app.post('/api/medspa/crm', async (req, res) => {
 });
 
 // Plumbing CRM booking endpoint -- leads land in the Plumber_Leads worksheet
-app.post('/api/plumber/crm', async (req, res) => {
+app.post('/api/plumber/crm', crmBookingLimiter, async (req, res) => {
     try {
         switch (req.body.action) {
-            case 'book_consultation':
-                // Reuse medspa booking logic but with plumber-specific branding
+            case 'book_consultation': {
+                const validation = validateLeadInput(req.body.data);
+                if (!validation.valid) {
+                    return res.status(400).json({ success: false, error: validation.error });
+                }
+
+                const sessionToken = (req.headers['x-voice-session-token'] as string) || req.body.sessionToken;
+                const recaptchaToken = req.body.recaptchaToken;
+
+                if (sessionToken) {
+                    const sessionCheck = verifyAndConsumeVoiceSessionToken(sessionToken, 'joes');
+                    if (!sessionCheck.ok) {
+                        return res.status(401).json({
+                            success: false,
+                            error: sessionCheck.reason === 'token_already_used'
+                                ? 'An appointment has already been submitted for this session.'
+                                : 'Invalid or expired voice session. Please restart the call to book.'
+                        });
+                    }
+                } else if (recaptchaToken) {
+                    const recaptchaCheck = await verifyGoogleRecaptcha(recaptchaToken, requestIp(req));
+                    if (!recaptchaCheck.ok) {
+                        return res.status(403).json({ success: false, error: 'Verification challenge failed. Please try again.' });
+                    }
+                } else {
+                    return res.status(401).json({ success: false, error: 'Unauthorized: Booking requires a verified session.' });
+                }
+
                 return res.json(await bookConsultation({
                     ...req.body.data,
                     notes: req.body.data.notes || 'General plumbing',
                     companyName: req.body.data.companyName || "Joe Demo's Reliable Plumbing"
                 }, 'Plumber_Leads'));
+            }
             case 'add_crm_lead':
                 return res.json(await addCRMLead({
                     ...req.body.data,
@@ -820,21 +1022,33 @@ app.post('/api/plumber/crm', async (req, res) => {
     }
 });
 
-// OpenAI Realtime (WebRTC) ephemeral token endpoints -- swap-in alternative
-// to the Gemini Live WebSocket proxies below. One shared helper, two thin
-// routes to match the existing /api/medspa/* and /api/plumber/* convention.
-app.post('/api/medspa/realtime-session', async (req, res) => {
+// OpenAI Realtime (WebRTC) ephemeral token endpoints with rate limiting & anti-bot protection
+app.post('/api/medspa/realtime-session', voiceSessionLimiter, async (req, res) => {
     try {
-        res.json(await createOpenAIRealtimeClientSecret());
+        const recaptchaToken = req.body?.recaptchaToken;
+        const verification = await verifyGoogleRecaptcha(recaptchaToken, requestIp(req));
+        if (!verification.ok) {
+            return res.status(403).json({ success: false, error: 'Bot verification check failed. Please refresh and try again.' });
+        }
+        const sessionData = await createOpenAIRealtimeClientSecret();
+        const sessionToken = createVoiceSessionToken('elevation');
+        res.json({ ...sessionData, sessionToken });
     } catch (error: any) {
         console.error('[OpenAI Realtime] Medspa token mint error:', error.message);
         res.status(500).json({ success: false, error: error.message || 'Failed to create realtime session.' });
     }
 });
 
-app.post('/api/plumber/realtime-session', async (req, res) => {
+app.post('/api/plumber/realtime-session', voiceSessionLimiter, async (req, res) => {
     try {
-        res.json(await createOpenAIRealtimeClientSecret());
+        const recaptchaToken = req.body?.recaptchaToken;
+        const verification = await verifyGoogleRecaptcha(recaptchaToken, requestIp(req));
+        if (!verification.ok) {
+            return res.status(403).json({ success: false, error: 'Bot verification check failed. Please refresh and try again.' });
+        }
+        const sessionData = await createOpenAIRealtimeClientSecret();
+        const sessionToken = createVoiceSessionToken('joes');
+        res.json({ ...sessionData, sessionToken });
     } catch (error: any) {
         console.error('[OpenAI Realtime] Plumber token mint error:', error.message);
         res.status(500).json({ success: false, error: error.message || 'Failed to create realtime session.' });

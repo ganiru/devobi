@@ -40,13 +40,24 @@ export interface EmailResponse {
   error?: string;
 }
 
-export async function bookConsultation(customerData: CustomerData): Promise<CRMResponse & { calendar: CalendarEvent, email: EmailResponse }> {
+export async function bookConsultation(
+  customerData: CustomerData,
+  sessionToken?: string,
+  recaptchaToken?: string
+): Promise<CRMResponse & { calendar: CalendarEvent, email: EmailResponse }> {
   try {
+    const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+    if (sessionToken) {
+      headers['x-voice-session-token'] = sessionToken;
+    }
+
     const res = await fetch('/api/plumber/crm', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers,
       body: JSON.stringify({
         action: 'book_consultation',
+        sessionToken,
+        recaptchaToken,
         data: {
           companyName: "Joe Demo's Reliable Plumbing",
           ...customerData
@@ -55,8 +66,8 @@ export async function bookConsultation(customerData: CustomerData): Promise<CRMR
     });
 
     if (!res.ok) {
-      const errText = await res.text();
-      throw new Error(`Server returned ${res.status}: ${errText}`);
+      const errJson = await res.json().catch(() => null);
+      throw new Error(errJson?.error || `Server returned ${res.status}`);
     }
 
     return await res.json();

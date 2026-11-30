@@ -2,6 +2,7 @@
 import React, { useState, useEffect } from 'react';
 import { X, Calendar, MapPin, CheckCircle, Sparkles } from 'lucide-react';
 import { bookConsultation } from '../../services/crmService';
+import { getRecaptchaToken } from '../../../services/voiceAgentService';
 
 const TIME_SLOTS = [
   '09:30 AM', '11:00 AM', '01:30 PM', '03:00 PM', '04:30 PM', '06:00 PM'
@@ -29,6 +30,7 @@ export default function BookingModal({ isOpen, onClose, defaultService = '' }) {
 
     try {
       const scheduledDate = date || new Date().toISOString().slice(0, 10);
+      const recaptchaToken = await getRecaptchaToken('manual_booking');
       await bookConsultation({
         name,
         phone,
@@ -36,10 +38,10 @@ export default function BookingModal({ isOpen, onClose, defaultService = '' }) {
         preferredDate: scheduledDate,
         preferredTime: time,
         notes: service
-      });
+      }, undefined, recaptchaToken || undefined);
       setIsSubmitted(true);
     } catch (err) {
-      setError('Something went wrong booking your service. Please try again.');
+      setError(err?.message || 'Something went wrong booking your service. Please try again.');
     } finally {
       setIsBooking(false);
     }

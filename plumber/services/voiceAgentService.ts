@@ -52,16 +52,17 @@ Tone & Style:
 Consultation Booking Flow (CRITICAL — follow this exact order):
 When a customer expresses interest in scheduling, booking an appointment or fixing something:
 1. Warmly acknowledge their plumbing concern and confirm interest.
-2. Request their FULL NAME and ADDRESS immediately.
-3. Follow with PHONE NUMBER for same-day dispatch confirmation.
+2. Request their FULL NAME and STREET ADDRESS.
+3. Follow with their 10-digit PHONE NUMBER and EMAIL ADDRESS for appointment confirmation and dispatch.
 4. Ask for the PREFERRED DATE and time (e.g., "Mornings or afternoons do you prefer?").
-5. Confirm the complete booking details back: name, phone number, address, preferred date/time.
-6. If emergency service needed, emphasize that same-day service can be dispatched within 2-4 hours for most areas.
-7. If not urgent, offer 3-5 available time slots and get confirmation before calling the booking tool.
-8. After tool returns success, warmly confirm the service appointment is secured and dispatch scheduled.
-9. Reassure them about same-day availability and punctual arrivals.
+5. Summarize all details back to the customer: name, phone number, address, date/time, and issue.
+6. MANDATORY CONFIRMATION: You MUST ask: "May I go ahead and reserve this service appointment for you now?" and wait for explicit verbal agreement before invoking the booking tool.
+7. After the booking tool returns success, warmly confirm the service appointment is secured.
 
-IMPORTANT: Never ask for more than one piece of information at a time. Collect name → phone → email → date/time sequentially.`;
+ANTI-SPAM & VERIFICATION RULES:
+- If the customer provides dummy, repetitive, or fake data (e.g., "test", "asdf", "1234567890", "5555555555", "bot"), do NOT execute the booking tool. Politely ask: "Please provide a valid 10-digit phone number and full name so our dispatch team can reach you."
+- Never call the booking tool more than once per conversation.
+- Never ask for more than one piece of information at a time. Collect name → address → phone → email → date/time sequentially.`;
 
 // Comprehensive plumbing knowledge base with emergency escalation logic
 const PLUMBING_KNOWLEDGE = [
@@ -125,7 +126,7 @@ function normalizeAppointmentTime(value) {
   return `${String(hour).padStart(2, '0')}:${twelveHour[2]}`;
 }
 
-async function executePlumberTool(name, args) {
+async function executePlumberTool(name, args, sessionToken) {
   if (name === 'book_service_appointment') {
     const { name: clientName, phone, email, scheduledDate, scheduledTime, serviceType = '' } = args;
 
@@ -134,13 +135,29 @@ async function executePlumberTool(name, args) {
       return 'Booking failed. Please provide date as YYYY-MM-DD and time in HH:mm format.';
     }
 
+    // Quick client-side anti-bot verification
+    const digitsOnly = String(phone || '').replace(/\D/g, '');
+    const cleanPhone = digitsOnly.length === 11 && digitsOnly.startsWith('1') ? digitsOnly.slice(1) : digitsOnly;
+    if (cleanPhone.length !== 10 || /^(\d)\1{9}$/.test(cleanPhone) || cleanPhone === '1234567890') {
+      return 'Booking failed: A valid 10-digit phone number is required to dispatch a technician.';
+    }
+    const cleanEmail = String(email || '').trim().toLowerCase();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(cleanEmail) || /(example\.com|test\.com|fake\.com)$/.test(cleanEmail)) {
+      return 'Booking failed: A genuine email address is required for dispatch confirmation.';
+    }
+
+    const tokenToUse = sessionToken || voiceAgent.sessionToken;
     const result = await bookConsultation({
-      name: clientName, phone, email,
+      name: clientName, phone: cleanPhone, email: cleanEmail,
       preferredDate: scheduledDate, preferredTime: normalizedTime, notes: serviceType
-    });
+    }, tokenToUse);
+
+    if (!result?.success && result?.error) {
+      return `Booking failed: ${result.error}`;
+    }
 
     voiceAgent.emit('bookingConfirmed', {
-      name: clientName, phone, email,
+      name: clientName, phone: cleanPhone, email: cleanEmail,
       scheduledDate, scheduledTime: normalizedTime,
       serviceType, crmRow: result?.row, eventId: result?.calendar?.eventId
     });
