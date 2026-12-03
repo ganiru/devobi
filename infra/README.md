@@ -147,6 +147,13 @@ compromised — rotate it and the send-mail webhook's header auth with it.
 The endpoint fails closed: with no `TURNSTILE_SECRET_KEY` it returns 503 rather
 than accepting uploads, and with no n8n URL/secret it refuses to forward.
 
+`POST /api/send-mail` (every marketing and voice form) is a separate route and
+is hardened in place: same-origin only, 6 requests per IP per 10 minutes,
+allowlisted `to`/`subject`/`text`/`html`, fixed sender, 64 KB cap, generic
+errors. Its n8n webhook path was rotated on 2026-12-03 after the old one leaked
+in a public bundle; override it with `N8N_SEND_MAIL_WEBHOOK_URL` if it rotates
+again, so no code change is needed.
+
 ---
 
 ## 5. Verify

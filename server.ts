@@ -29,7 +29,11 @@ const app = express();
 app.set('trust proxy', 1);
 const port = process.env.PORT || 3001;
 
-const sendMailWebhook = 'https://n8n-production-6955.up.railway.app/webhook/3969361d-c5df-41d0-8db8-265bf071f73d';
+// Rotated after the old path was harvested from a public bundle. Overridable so
+// the next rotation is an env change, not a deploy.
+const sendMailWebhook =
+    process.env.N8N_SEND_MAIL_WEBHOOK_URL ||
+    'https://n8n-production-6955.up.railway.app/webhook/a7f3c19e-64b2-4d0a-8f57-2e9b6c3d14a8';
 
 // Lead reactivation intake. The browser never learns this URL or this secret:
 // both live only in the server environment. See infra/README.md for rotation.
@@ -109,6 +113,7 @@ async function sendEmail(payload: EmailPayload) {
             'x-devobi-key': process.env.AUTH_HEADER || ''
         },
         body: JSON.stringify({ ...payload, from: payload.from || defaultEmailFrom }),
+        signal: AbortSignal.timeout(15000),
     });
 
     const responseText = await response.text();
@@ -761,12 +766,86 @@ app.post('/api/reactivate', (req, res) => {
 });
 
 // Proxy route for send-mail webhook (avoids browser CORS restrictions)
-app.post('/api/send-mail', async (req, res) => {
+// Mail forms. This used to forward req.body verbatim into the n8n webhook while
+// attaching the header secret, so anyone who found the endpoint had an open
+// relay that could send from any sender to any recipient. It now accepts only
+// browser-shaped same-origin requests, rate limits per IP, allowlists the four
+// fields it forwards, pins the sender, bounds sizes, and never echoes upstream
+// detail. The visitor auto-reply stays possible, so `to` is validated as an
+// address rather than pinned to one of ours.
+const sendMailLimiter = rateLimit({
+    windowMs: 10 * 60 * 1000,
+    max: 6,
+    standardHeaders: true,
+    legacyHeaders: false,
+    message: { success: false, error: 'Too many messages from this network. Please try again shortly.' },
+});
+
+const MAX_MAIL_BODY_BYTES = 64 * 1024;
+const MAX_MAIL_TEXT = 40000;
+
+// Origin/Referer are client-controlled, so this is a speed bump for scanners
+// rather than a security boundary; it costs legitimate forms nothing.
+function isSiteOrigin(req: { get: (name: string) => string | undefined }): boolean {
+    for (const candidate of [req.get('origin'), req.get('referer')]) {
+        if (!candidate) continue;
+        try {
+            const { hostname } = new URL(candidate);
+            if (
+                hostname === 'devobi.com' ||
+                hostname.endsWith('.devobi.com') ||
+                hostname === 'localhost' ||
+                hostname === '127.0.0.1' ||
+                hostname.endsWith('.up.railway.app')
+            ) {
+                return true;
+            }
+        } catch {
+            // Malformed Origin/Referer: fall through and reject.
+        }
+    }
+    return false;
+}
+
+app.post('/api/send-mail', sendMailLimiter, async (req, res) => {
+    const declaredLength = Number(req.headers['content-length'] || 0);
+    if (Number.isFinite(declaredLength) && declaredLength > MAX_MAIL_BODY_BYTES) {
+        return res.status(413).json({ success: false, error: 'payload_too_large' });
+    }
+    if (!req.is('application/json')) {
+        return res.status(415).json({ success: false, error: 'unsupported_content_type' });
+    }
+    if (!isSiteOrigin(req)) {
+        return res.status(403).json({ success: false, error: 'forbidden' });
+    }
+
+    const body = req.body;
+    if (!body || typeof body !== 'object' || Array.isArray(body)) {
+        return res.status(400).json({ success: false, error: 'invalid_body' });
+    }
+
+    // Allowlisted fields only. Any `from`/`replyTo` the client sends is ignored.
+    const to = cleanField(body.to, 200, true).toLowerCase();
+    const subject = cleanField(body.subject, 200, true);
+    const text = typeof body.text === 'string' ? body.text.slice(0, MAX_MAIL_TEXT) : '';
+    const html = typeof body.html === 'string' ? body.html.slice(0, MAX_MAIL_TEXT) : '';
+
+    if (!EMAIL_PATTERN.test(to) || !subject || (!text && !html)) {
+        return res.status(400).json({ success: false, error: 'invalid_message' });
+    }
+
     try {
-        res.status(200).json(await sendEmail(req.body));
+        await sendEmail({
+            from: defaultEmailFrom,
+            to,
+            subject,
+            text: text || html.replace(/<[^>]+>/g, ' ').trim(),
+            html: html || `<p>${text.replace(/\n/g, '<br>')}</p>`,
+        });
+        return res.status(200).json({ success: true });
     } catch (error) {
-        console.error('Send-mail proxy error:', error);
-        res.status(500).json({ success: false, error: error instanceof Error ? error.message : 'Failed to send email.' });
+        console.error('[SendMail] delivery failed:', error instanceof Error ? error.message : error);
+        return res.status(502).json({ success: false, error: 'send_failed' });
     }
 });
 
