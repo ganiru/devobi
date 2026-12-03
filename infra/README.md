@@ -12,7 +12,7 @@ After this change there are four layers:
 ```
 browser
   └─ POST /api/reactivate            (devobi.com server: Turnstile + file validation)
-       └─ POST https://hooks.devobi.com/webhook/<rotated>   (Cloudflare Worker: rate limit + shared secret)
+       └─ POST https://<worker>.workers.dev/webhook/<rotated>  (Cloudflare Worker: rate limit + shared secret)
             └─ POST https://<n8n>/webhook/<rotated>         (header auth)
                  └─ Validate & Sanitise CSV → 400 silent | 202 accepted
                       └─ pipeline        (Telegram only for real failures, hourly summary otherwise)
@@ -106,9 +106,15 @@ npx wrangler@latest secret put N8N_HEADER_VALUE   # same value as the n8n Header
 npx wrangler@latest deploy
 ```
 
-Then in the Cloudflare dashboard add a custom domain for the Worker:
-`hooks.devobi.com`. Point `N8N_ORIGIN` and `WEBHOOK_PATH` in `wrangler.jsonc` at
-your n8n origin and the rotated path before deploying.
+`workers.dev` is on by default in `wrangler.jsonc` (no `routes` entry), so the
+deploy prints the live hostname — `https://n8n-gateway.<account>.workers.dev`.
+That is the gateway URL; no DNS change or custom domain is needed. (A custom
+domain such as `hooks.devobi.com` would work too, but it needs `devobi.com`'s
+zone moved onto Cloudflare first — currently the NS are DreamHost's.)
+
+Point `N8N_ORIGIN` and `WEBHOOK_PATH` in `wrangler.jsonc` at your n8n origin and
+the rotated path before deploying. The path is still the n8n webhook path, so the
+hostname being generic only removes the DNS step, not the shared secret.
 
 The Worker serves only that one path (404 for everything else), rejects non-POST
 and non-multipart bodies, rate limits per IP with the Workers rate limiting
@@ -130,7 +136,7 @@ Create a Turnstile widget in the Cloudflare dashboard (Managed mode, hostname
 
 | Variable | Value |
 | --- | --- |
-| `N8N_REACTIVATE_WEBHOOK_URL` | `https://hooks.devobi.com/webhook/reactivate-2f9c41d7` |
+| `N8N_REACTIVATE_WEBHOOK_URL` | `https://n8n-gateway.<account>.workers.dev/webhook/reactivate-2f9c41d7` |
 | `N8N_WEBHOOK_SECRET` | the Worker's `GATEWAY_TOKEN` |
 | `TURNSTILE_SECRET_KEY` | Turnstile secret key |
 
@@ -166,7 +172,7 @@ curl -s -o /dev/null -w '%{http_code}\n' -X POST https://devobi.com/api/reactiva
 
 # the gateway refuses a caller without the shared secret
 curl -s -o /dev/null -w '%{http_code}\n' -X POST \
-  https://hooks.devobi.com/webhook/reactivate-2f9c41d7 -F 'csv_file=@leads.csv'
+  https://n8n-gateway.<account>.workers.dev/webhook/reactivate-2f9c41d7 -F 'csv_file=@leads.csv'
 
 # and the old URL is gone
 curl -s -o /dev/null -w '%{http_code}\n' -X POST \
