@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
 
-const SEND_MAIL_URL = '/api/send-mail';
-const CALENDLY_LINK = 'https://calendly.com/obinnae/ai-consultation';
+// One request to the server-side flow: the recipients and both message bodies
+// live in LEAD_FLOWS in server.ts, so this page cannot redirect anyone's mail.
+const LEAD_URL = '/api/lead';
 
 const PlumberPilotForm: React.FC<{ sourceUrl: string }> = ({ sourceUrl }) => {
   const [submitted, setSubmitted] = useState(false);
@@ -26,53 +27,20 @@ const PlumberPilotForm: React.FC<{ sourceUrl: string }> = ({ sourceUrl }) => {
     setError('');
 
     try {
-      const response = await fetch(SEND_MAIL_URL, {
+      const response = await fetch(LEAD_URL, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          to: 'obi@devobi.com',
-          subject: 'New Plumber Voice Trial Request',
-          text: [
-            `Name: ${name}`,
-            `Email: ${email}`,
-            `Source: ${sourceUrl}`,
-          ].join('\n'),
-          html: `<div>
-            <h2>New Plumber Voice Trial Request</h2>
-            <p><strong>Name:</strong> ${name}</p>
-            <p><strong>Email:</strong> ${email}</p>
-            <p><strong>Source:</strong> ${sourceUrl}</p>
-          </div>`,
+          flow: 'plumber-pilot',
+          name,
+          email,
+          source: sourceUrl,
         }),
       });
 
       if (response.ok) {
         setSubmitted(true);
-        await fetch(SEND_MAIL_URL, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            to: email,
-            subject: 'Next step: schedule your plumber voice agent pilot',
-            text: `Hi ${name},\n\nThank you for your interest in our free trial. 
-The next step is a quick 30-minute setup call. We'll listen to how you currently handle calls and get the AI voice agent running.
-Choose a time that works for you here: ${CALENDLY_LINK}
-If none of the available slots work, just reply to this email and we'll find a time that does.
-Looking forward to talking with you.
-In the meantime, you can test it live (as a pretend customer) by calling this number +1 (469) 606-0963. Use a fake name, number and address when prompted.`,
-            html: `<div>
-              Hi ${name},
-              <p>Thanks for submitting a Free Trial request for our AI Voice Agent. I'm excited to learn more about your business.</p>
-              <p>The next step is a quick 30-minute setup call. We'll go over how you currently handle calls and get the AI voice agent running.</p>
-              <p>Choose a time that works for you here: <a href='${CALENDLY_LINK}' target="_blank" rel="noopener noreferrer">${CALENDLY_LINK}</a></p>
-              <p>If none of the available slots work, just reply to this email and we'll find a time that does.</p>
-              <p>Looking forward to talking with you.</p>
-              <p>In the meantime, you can test it live (as a pretend customer) by calling this number +1 (469) 606-0963. Use a fake name, number and address when prompted.</p>
-            </div>`,
-          }),
-        }).catch((error) => {
-          console.error('Error sending calendar invite:', error);
-        });
+        // The server sends the visitor auto-reply after recording the lead.
         form.reset();
       } else {
         setError('Something went wrong. Please try again or email us directly.');

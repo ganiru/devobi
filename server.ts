@@ -781,9 +781,12 @@ app.post('/api/reactivate', (req, res) => {
 // fields it forwards, pins the sender, bounds sizes, and never echoes upstream
 // detail. The visitor auto-reply stays possible, so `to` is validated as an
 // address rather than pinned to one of ours.
+// Raised from 6 to 40 while Loom takes are being recorded: a repeatable demo
+// burns a tight window in a couple of rehearsals. This still throttles a bot
+// hammering one address, which is what the limit is there for.
 const sendMailLimiter = rateLimit({
     windowMs: 10 * 60 * 1000,
-    max: 6,
+    max: 40,
     standardHeaders: true,
     legacyHeaders: false,
     message: { success: false, error: 'Too many messages from this network. Please try again shortly.' },
@@ -962,6 +965,168 @@ app.post('/api/send-mail', sendMailLimiter, async (req, res) => {
         console.error('[SendMail] delivery failed:', error instanceof Error ? error.message : error);
         return res.status(502).json({ success: false, error: 'send_failed' });
     }
+});
+
+// ---------------------------------------------------------------------------
+// Public lead forms (`POST /api/lead`)
+//
+// /api/send-mail is a relay: the caller names the recipient. That is deliberate
+// for forms with mixed audiences, but it also means anyone who finds the
+// endpoint can send our branded mail to any address. Forms move here instead.
+// The browser sends a flow id plus raw field values; the server alone decides
+// who is written to and what the message says, in one request for both the
+// owner notification and the visitor auto-reply.
+//
+// Porting another form: add a LEAD_FLOWS entry, then have the component post
+// `{ flow, ...fields }` here. Keep /api/send-mail live until every form is moved.
+// ---------------------------------------------------------------------------
+const leadLimiter = rateLimit({
+    windowMs: 10 * 60 * 1000,
+    max: 20,
+    standardHeaders: true,
+    legacyHeaders: false,
+    message: { success: false, error: 'Too many submissions from this network. Please try again shortly.' },
+});
+
+const MAX_LEAD_BODY_BYTES = 16 * 1024;
+const CONSULT_CALENDLY_URL = 'https://calendly.com/obinnae/ai-consultation';
+const PLUMBER_DEMO_NUMBER = '+1 (469) 606-0963';
+
+/** Escapes visitor input before it is interpolated into an HTML email body. */
+function escapeHtmlText(value: string): string {
+    return value
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+}
+
+type LeadFields = { name: string; email: string; source: string };
+
+type LeadMessage = {
+    to: string;
+    subject: string;
+    text: (fields: LeadFields) => string;
+    html: (fields: LeadFields) => string;
+};
+
+type LeadFlow = {
+    owner: LeadMessage;
+    /** Omitted when the flow intentionally sends the visitor nothing. */
+    visitor?: Omit<LeadMessage, 'to'>;
+};
+
+const LEAD_FLOWS: Record<string, LeadFlow> = {
+    'plumber-pilot': {
+        owner: {
+            to: 'obi@devobi.com',
+            subject: 'New Plumber Voice Trial Request',
+            text: ({ name, email, source }) =>
+                [`Name: ${name}`, `Email: ${email}`, `Source: ${source}`].join('\n'),
+            html: ({ name, email, source }) => `<div>
+            <h2>New Plumber Voice Trial Request</h2>
+            <p><strong>Name:</strong> ${escapeHtmlText(name)}</p>
+            <p><strong>Email:</strong> ${escapeHtmlText(email)}</p>
+            <p><strong>Source:</strong> ${escapeHtmlText(source)}</p>
+          </div>`,
+        },
+        visitor: {
+            subject: 'Next step: schedule your plumber voice agent pilot',
+            text: ({ name }) => `Hi ${name},\n\nThank you for your interest in our free trial. 
+The next step is a quick 30-minute setup call. We'll listen to how you currently handle calls and get the AI voice agent running.
+Choose a time that works for you here: ${CONSULT_CALENDLY_URL}
+If none of the available slots work, just reply to this email and we'll find a time that does.
+Looking forward to talking with you.
+In the meantime, you can test it live (as a pretend customer) by calling this number ${PLUMBER_DEMO_NUMBER}. Use a fake name, number and address when prompted.`,
+            html: ({ name }) => `<div>
+              Hi ${escapeHtmlText(name)},
+              <p>Thanks for submitting a Free Trial request for our AI Voice Agent. I'm excited to learn more about your business.</p>
+              <p>The next step is a quick 30-minute setup call. We'll go over how you currently handle calls and get the AI voice agent running.</p>
+              <p>Choose a time that works for you here: <a href='${CONSULT_CALENDLY_URL}' target="_blank" rel="noopener noreferrer">${CONSULT_CALENDLY_URL}</a></p>
+              <p>If none of the available slots work, just reply to this email and we'll find a time that does.</p>
+              <p>Looking forward to talking with you.</p>
+              <p>In the meantime, you can test it live (as a pretend customer) by calling this number ${PLUMBER_DEMO_NUMBER}. Use a fake name, number and address when prompted.</p>
+            </div>`,
+        },
+    },
+};
+
+app.post('/api/lead', leadLimiter, async (req, res) => {
+    const declaredLength = Number(req.headers['content-length'] || 0);
+    if (Number.isFinite(declaredLength) && declaredLength > MAX_LEAD_BODY_BYTES) {
+        return res.status(413).json({ success: false, error: 'payload_too_large' });
+    }
+    if (!req.is('application/json')) {
+        return res.status(415).json({ success: false, error: 'unsupported_content_type' });
+    }
+    if (!isSiteOrigin(req)) {
+        return res.status(403).json({ success: false, error: 'forbidden' });
+    }
+
+    const body = req.body;
+    if (!body || typeof body !== 'object' || Array.isArray(body)) {
+        return res.status(400).json({ success: false, error: 'invalid_body' });
+    }
+
+    // Honeypot: every real field is visible, this one is not. A filled value
+    // means a form filler, so answer success (no retry) and send nothing.
+    if (cleanField(body._honey, 100)) {
+        return res.status(200).json({ success: true });
+    }
+
+    const flowId = cleanField(body.flow, 40, true).toLowerCase();
+    const flow = LEAD_FLOWS[flowId];
+    if (!flow) {
+        return res.status(400).json({ success: false, error: 'unknown_flow' });
+    }
+
+    const fields: LeadFields = {
+        name: cleanField(body.name, 120, true),
+        email: cleanField(body.email, 200, true).toLowerCase(),
+        source: cleanField(body.source, 200, true) || 'unknown',
+    };
+
+    if (!fields.name || !EMAIL_PATTERN.test(fields.email)) {
+        return res.status(400).json({ success: false, error: 'invalid_fields' });
+    }
+
+    try {
+        await sendEmail({
+            from: defaultEmailFrom,
+            to: flow.owner.to,
+            subject: flow.owner.subject,
+            text: flow.owner.text(fields),
+            html: flow.owner.html(fields),
+        });
+    } catch (error) {
+        console.error(
+            `[Lead:${flowId}] owner notification failed:`,
+            error instanceof Error ? error.message : error,
+        );
+        return res.status(502).json({ success: false, error: 'send_failed' });
+    }
+
+    if (flow.visitor) {
+        try {
+            await sendEmail({
+                from: defaultEmailFrom,
+                to: fields.email,
+                subject: flow.visitor.subject,
+                text: flow.visitor.text(fields),
+                html: flow.visitor.html(fields),
+            });
+        } catch (error) {
+            // The lead is already captured. A failed auto-reply must not tell the
+            // visitor their submission failed.
+            console.error(
+                `[Lead:${flowId}] visitor auto-reply failed:`,
+                error instanceof Error ? error.message : error,
+            );
+        }
+    }
+
+    return res.status(200).json({ success: true });
 });
 
 // --- Voice Agent Anti-Bot, Rate Limiting & Verification Infrastructure ---
