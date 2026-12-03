@@ -990,6 +990,10 @@ const leadLimiter = rateLimit({
 
 const MAX_LEAD_BODY_BYTES = 16 * 1024;
 const CONSULT_CALENDLY_URL = 'https://calendly.com/obinnae/ai-consultation';
+const FREE_PILOT_CALENDLY_URL =
+    'https://calendly.com/obinnae/ai-consultation?utm_source=free_pilot&utm_campaign=pilot_launch';
+const VOICE_CALENDLY_URL =
+    'https://calendly.com/obinnae/ai-consultation?utm_source=voice_page&utm_campaign=voice_agent';
 const PLUMBER_DEMO_NUMBER = '+1 (469) 606-0963';
 
 /** Escapes visitor input before it is interpolated into an HTML email body. */
@@ -1002,7 +1006,15 @@ function escapeHtmlText(value: string): string {
         .replace(/'/g, '&#39;');
 }
 
-type LeadFields = { name: string; email: string; source: string };
+type LeadFields = Record<string, string>;
+
+type LeadFieldSpec = {
+    key: string;
+    max: number;
+    /** Keeps newlines (message bodies); other fields collapse to one line. */
+    multiline?: boolean;
+    required?: boolean;
+};
 
 type LeadMessage = {
     to: string;
@@ -1012,9 +1024,16 @@ type LeadMessage = {
 };
 
 type LeadFlow = {
+    /** Extra fields this flow accepts, beyond name/email/source. */
+    fields?: LeadFieldSpec[];
     owner: LeadMessage;
     /** Omitted when the flow intentionally sends the visitor nothing. */
     visitor?: Omit<LeadMessage, 'to'>;
+    /**
+     * Defaults to true. The legacy demo widget never posts an address worth
+     * validating, so it sets this false and requires its message instead.
+     */
+    requireContact?: boolean;
 };
 
 const LEAD_FLOWS: Record<string, LeadFlow> = {
@@ -1048,6 +1067,140 @@ In the meantime, you can test it live (as a pretend customer) by calling this nu
               <p>Looking forward to talking with you.</p>
               <p>In the meantime, you can test it live (as a pretend customer) by calling this number ${PLUMBER_DEMO_NUMBER}. Use a fake name, number and address when prompted.</p>
             </div>`,
+        },
+    },
+    'free-pilot': {
+        fields: [{ key: 'leads', max: 60 }],
+        owner: {
+            to: 'obi@devobi.com',
+            subject: 'New Free Pilot Application',
+            text: ({ name, email, leads }) =>
+                [`Name: ${name}`, `Email: ${email}`, `Dormant leads: ${leads}`].join('\n'),
+            html: ({ name, email, leads }) => `<div>
+                        <h2>New Free Pilot Application</h2>
+                        <p><strong>Name:</strong> ${escapeHtmlText(name)}</p>
+                        <p><strong>Email:</strong> ${escapeHtmlText(email)}</p>
+                        <p><strong>Dormant leads:</strong> ${escapeHtmlText(leads)}</p>
+                    </div>`,
+        },
+        visitor: {
+            subject: 'Your Free Pilot Meeting Invite',
+            text: ({ name }) => `Hi ${name},\n\nThank you for your interest in our free pilot. 
+The next step is a quick 30-minute consultation call. We'll go over how you currently handle leads, see where dormant contacts might be turning into missed revenue, and figure out whether the pilot is a good fit for you.
+You can pick a time that works best for you here: ${CONSULT_CALENDLY_URL}
+If none of the available slots work, just reply to this email and we'll find a time that does.
+Looking forward to talking with you.`,
+            html: ({ name }) => `<div>
+                            Hi ${escapeHtmlText(name)},
+                            <p>Thanks for submitting a Free Pilot request for our Lead Reactivation workflow. I'm excited to learn more about your business.</p>
+                            <p>The next step is a quick 30-minute consultation call. We'll go over how you currently handle leads, see where dormant contacts might be turning into missed revenue, and figure out whether the pilot is a good fit for you.</p>
+                            <p>You can pick a time that works best for you here: <a href='${FREE_PILOT_CALENDLY_URL}' target="_blank" rel="noopener noreferrer">${CONSULT_CALENDLY_URL}</a></p>
+                            <p>If none of the available slots work, just reply to this email and we'll find a time that does.</p>
+                            <p>Looking forward to talking with you.</p>
+                        </div>`,
+        },
+    },
+    'landing-page': {
+        fields: [{ key: 'industry', max: 120 }, { key: 'leads', max: 60 }],
+        owner: {
+            to: 'obi@devobi.com',
+            subject: 'New Free Pilot Application',
+            text: ({ name, email, industry, leads }) =>
+                [`Name: ${name}`, `Email: ${email}`, `Industry: ${industry}`, `Dormant leads: ${leads}`].join('\n'),
+            html: ({ name, email, industry, leads }) => `<div>
+          <h2>New Free Pilot Application</h2>
+          <p><strong>Name:</strong> ${escapeHtmlText(name)}</p>
+          <p><strong>Email:</strong> ${escapeHtmlText(email)}</p>
+          <p><strong>Industry:</strong> ${escapeHtmlText(industry)}</p>
+          <p><strong>Dormant leads:</strong> ${escapeHtmlText(leads)}</p>
+        </div>`,
+        },
+        visitor: {
+            subject: 'Your Free Pilot Meeting Invite',
+            text: ({ name }) => `Hi ${name},\n\nThank you for your interest in our free pilot. Please schedule your meeting here: ${CONSULT_CALENDLY_URL}\n\nBest regards,\nDevobi`,
+            html: ({ name }) => `<div>
+            Hi ${escapeHtmlText(name)},
+            <p>Thanks for submitting a Free Pilot request for our Lead Reactivation workflow. I'm excited to learn more about your business.</p>
+            <p>The next step is a quick 30-minute consultation call. We'll go over how you currently handle leads, see where dormant contacts might be turning into missed revenue, and figure out whether the pilot is a good fit for you.</p>
+            <p>You can pick a time that works best for you here: ${CONSULT_CALENDLY_URL}</p>
+            <p>If none of the available slots work, just reply to this email and we'll find a time that does.</p>
+            <p>Looking forward to talking with you.</p>
+          </div>`,
+        },
+    },
+    'voice-demo': {
+        fields: [{ key: 'businessType', max: 120 }],
+        owner: {
+            to: 'obi@devobi.com',
+            subject: 'New Phone Voice Agent Interest — Voice Demo',
+            text: ({ name, email, businessType }) =>
+                `Name: ${name}\nEmail: ${email}\nBusiness Type: ${businessType}`,
+            html: ({ name, email, businessType }) => `<div>
+            <h2>New Phone Voice Agent Interest</h2>
+            <p><strong>Name:</strong> ${escapeHtmlText(name)}</p>
+            <p><strong>Email:</strong> ${escapeHtmlText(email)}</p>
+            <p><strong>Business Type:</strong> ${escapeHtmlText(businessType)}</p>
+          </div>`,
+        },
+        visitor: {
+            subject: 'Your 14-Day Free Pilot Request for Voice Agent',
+            text: ({ name, businessType }) => `Hi ${name},\n\nThanks for your interest in the 14-day free pilot for Voice Agent. Choose a time for a quick kickoff call here: ${VOICE_CALENDLY_URL}\n\nWe look forward to learning more about your ${businessType} business.`,
+            html: ({ name, businessType }) => `<div><p>Hi ${escapeHtmlText(name)},</p><p>Thanks for your interest in the 14-day free pilot for Voice Agent. Choose a time for a quick kickoff call using the link below:</p><p><a href="${VOICE_CALENDLY_URL}">Schedule your kickoff call</a></p><p>We look forward to learning more about your ${escapeHtmlText(businessType)} business.</p></div>`,
+        },
+    },
+    'voice-landing': {
+        fields: [{ key: 'industry', max: 120 }],
+        owner: {
+            to: 'obi@devobi.com',
+            subject: 'New 14-Day Free Pilot Request for Voice Agent',
+            text: ({ name, email, industry }) => `Name: ${name}\nEmail: ${email}\nIndustry: ${industry}`,
+            html: ({ name, email, industry }) => `<div><h2>New 14-Day Free Pilot Request for Voice Agent</h2><p><strong>Name:</strong> ${escapeHtmlText(name)}</p><p><strong>Email:</strong> ${escapeHtmlText(email)}</p><p><strong>Industry:</strong> ${escapeHtmlText(industry)}</p></div>`,
+        },
+        visitor: {
+            subject: 'Your 14-Day Free Pilot Request for Voice Agent',
+            text: ({ name, industry }) => `Hi ${name},\n\nThanks for your interest in the 14-day free pilot for Voice Agent. Choose a time for a quick kickoff call here: ${VOICE_CALENDLY_URL}\n\nWe look forward to learning more about your ${industry} business.`,
+            html: ({ name, industry }) => `<div><p>Hi ${escapeHtmlText(name)},</p><p>Thanks for your interest in the 14-day free pilot for Voice Agent. Choose a time for a quick kickoff call using the link below:</p><p><a href="${VOICE_CALENDLY_URL}">Schedule your kickoff call</a></p><p>We look forward to learning more about your ${escapeHtmlText(industry)} business.</p></div>`,
+        },
+    },
+    'workflow-audit': {
+        fields: [
+            { key: 'crm', max: 120 },
+            { key: 'bottleneck', max: 200 },
+            { key: 'message', max: 4000, multiline: true },
+        ],
+        owner: {
+            to: 'obi@devobi.com',
+            subject: 'New Workflow Audit Request',
+            text: ({ name, email, crm, bottleneck, message }) =>
+                [
+                    `Name: ${name}`,
+                    `Email: ${email}`,
+                    `Primary CRM: ${crm}`,
+                    `Biggest bottleneck: ${bottleneck}`,
+                    message ? `Details: ${message}` : '',
+                ]
+                    .filter(Boolean)
+                    .join('\n'),
+            html: ({ name, email, crm, bottleneck, message }) => `<div>
+                        <h2>New Workflow Audit Request</h2>
+                        <p><strong>Name:</strong> ${escapeHtmlText(name)}</p>
+                        <p><strong>Email:</strong> ${escapeHtmlText(email)}</p>
+                        <p><strong>Primary CRM:</strong> ${escapeHtmlText(crm)}</p>
+                        <p><strong>Biggest bottleneck:</strong> ${escapeHtmlText(bottleneck)}</p>
+                        ${message ? `<p><strong>Details:</strong> ${escapeHtmlText(message)}</p>` : ''}
+                    </div>`,
+        },
+    },
+    // The demo widget collects a name, email and phone but only ever mailed the
+    // free-text message, so this flow keeps that shape rather than inventing one.
+    'demo-lead': {
+        requireContact: false,
+        fields: [{ key: 'message', max: 4000, multiline: true, required: true }],
+        owner: {
+            to: 'sellerleads@devobi.com',
+            subject: 'New Lead from Demo Form - [EMAIL_ADDRESS]',
+            text: ({ message }) => message,
+            html: ({ message }) => `<p>${escapeHtmlText(message).replace(/\n/g, '<br>')}</p>`,
         },
     },
 };
@@ -1087,8 +1240,17 @@ app.post('/api/lead', leadLimiter, async (req, res) => {
         source: cleanField(body.source, 200, true) || 'unknown',
     };
 
-    if (!fields.name || !EMAIL_PATTERN.test(fields.email)) {
+    // Only the fields the flow declares are read, so a caller cannot smuggle a
+    // recipient, subject or template in through an unexpected key.
+    for (const spec of flow.fields || []) {
+        fields[spec.key] = cleanField(body[spec.key], spec.max, !spec.multiline);
+    }
+
+    if (flow.requireContact !== false && (!fields.name || !EMAIL_PATTERN.test(fields.email))) {
         return res.status(400).json({ success: false, error: 'invalid_fields' });
+    }
+    if ((flow.fields || []).some((spec) => spec.required && !fields[spec.key])) {
+        return res.status(400).json({ success: false, error: 'missing_fields' });
     }
 
     try {
@@ -1107,7 +1269,7 @@ app.post('/api/lead', leadLimiter, async (req, res) => {
         return res.status(502).json({ success: false, error: 'send_failed' });
     }
 
-    if (flow.visitor) {
+    if (flow.visitor && EMAIL_PATTERN.test(fields.email)) {
         try {
             await sendEmail({
                 from: defaultEmailFrom,

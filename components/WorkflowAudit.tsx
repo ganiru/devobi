@@ -9,7 +9,6 @@ const WorkflowAudit: React.FC = () => {
     const [error, setError] = useState('');
 
     const CALENDLY_LINK = "https://calendly.com/obinnae/ai-consultation?utm_source=workflowaudit&utm_campaign=audit_launch";
-    const SEND_MAIL_URL = "/api/send-mail";
     const VIMEO_LINK = "https://vimeo.com/1174179749?utm_source=devobi_website&utm_medium=audit_page";
 
     const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
@@ -33,27 +32,17 @@ const WorkflowAudit: React.FC = () => {
         setIsLoading(true);
 
         try {
-            const response = await fetch(SEND_MAIL_URL, {
+            // The server owns the recipient and the message body for this flow.
+            const response = await fetch('/api/lead', {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({
-                    to: "obi@devobi.com",
-                    subject: "New Workflow Audit Request",
-                    text: [
-                        `Name: ${name}`,
-                        `Email: ${email}`,
-                        `Primary CRM: ${crm}`,
-                        `Biggest bottleneck: ${bottleneck}`,
-                        message ? `Details: ${message}` : "",
-                    ].filter(Boolean).join("\n"),
-                    html: `<div>
-                        <h2>New Workflow Audit Request</h2>
-                        <p><strong>Name:</strong> ${name}</p>
-                        <p><strong>Email:</strong> ${email}</p>
-                        <p><strong>Primary CRM:</strong> ${crm}</p>
-                        <p><strong>Biggest bottleneck:</strong> ${bottleneck}</p>
-                        ${message ? `<p><strong>Details:</strong> ${message}</p>` : ""}
-                    </div>`,
+                    flow: 'workflow-audit',
+                    name,
+                    email,
+                    crm,
+                    bottleneck,
+                    message,
                 }),
             });
             if (response.ok) {

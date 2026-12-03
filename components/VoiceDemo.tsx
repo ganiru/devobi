@@ -27,8 +27,6 @@ import {
  * the Node-based prerender step, which has no DOM. With React.lazy the SDK
  * chunk is only fetched and executed in the browser.
  */
-const CALENDLY_LINK = 'https://calendly.com/obinnae/ai-consultation?utm_source=voice_page&utm_campaign=voice_agent';
-
 const VapiWidget = React.lazy(() =>
   import('@vapi-ai/client-sdk-react').then((m) => ({ default: m.VapiWidget }))
 );
@@ -89,19 +87,16 @@ const VoiceDemo: React.FC = () => {
     setError('');
 
     try {
-      const response = await fetch('/api/send-mail', {
+      // One request: the server owns the recipients and both message bodies for
+      // this flow (see /api/lead in server.ts).
+      const response = await fetch('/api/lead', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          to: 'obi@devobi.com',
-          subject: 'New Phone Voice Agent Interest — Voice Demo',
-          text: `Name: ${name}\nEmail: ${email}\nBusiness Type: ${resolvedType}`,
-          html: `<div>
-            <h2>New Phone Voice Agent Interest</h2>
-            <p><strong>Name:</strong> ${name}</p>
-            <p><strong>Email:</strong> ${email}</p>
-            <p><strong>Business Type:</strong> ${resolvedType}</p>
-          </div>`,
+          flow: 'voice-demo',
+          name,
+          email,
+          businessType: resolvedType,
         }),
       });
 
@@ -109,16 +104,6 @@ const VoiceDemo: React.FC = () => {
 
       setSubmitted(true);
       form.reset();
-      await fetch('/api/send-mail', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          to: email,
-          subject: 'Your 14-Day Free Pilot Request for Voice Agent',
-          text: `Hi ${name},\n\nThanks for your interest in the 14-day free pilot for Voice Agent. Choose a time for a quick kickoff call here: ${CALENDLY_LINK}\n\nWe look forward to learning more about your ${resolvedType} business.`,
-          html: `<div><p>Hi ${name},</p><p>Thanks for your interest in the 14-day free pilot for Voice Agent. Choose a time for a quick kickoff call using the link below:</p><p><a href="${CALENDLY_LINK}">Schedule your kickoff call</a></p><p>We look forward to learning more about your ${resolvedType} business.</p></div>`,
-        }),
-      }).catch(() => undefined);
     } catch {
       setError('Something went wrong. Please try again or email us directly.');
     } finally {

@@ -8,8 +8,6 @@ const FreePilot: React.FC = () => {
     const [isLoading, setIsLoading] = useState(false);
     const [error, setError] = useState('');
 
-    const CALENDLY_LINK = "https://calendly.com/obinnae/ai-consultation?utm_source=free_pilot&utm_campaign=pilot_launch";
-    const SEND_MAIL_URL = "/api/send-mail";
     const LOOM_LINK = "https://www.loom.com/share/5dc35d7b0eea47bab5269cc35c6539ea";
 
     const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
@@ -31,52 +29,20 @@ const FreePilot: React.FC = () => {
         setIsLoading(true);
 
         try {
-            const response = await fetch(SEND_MAIL_URL, {
+            // One request: the server owns the recipients and both message bodies
+            // for this flow (see /api/lead in server.ts).
+            const response = await fetch('/api/lead', {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({
-                    to: "obi@devobi.com",
-                    subject: "New Free Pilot Application",
-                    text: [
-                        `Name: ${name}`,
-                        `Email: ${email}`,
-                        `Dormant leads: ${leadCount}`,
-                    ].join("\n"),
-                    html: `<div>
-                        <h2>New Free Pilot Application</h2>
-                        <p><strong>Name:</strong> ${name}</p>
-                        <p><strong>Email:</strong> ${email}</p>
-                        <p><strong>Dormant leads:</strong> ${leadCount}</p>
-                    </div>`,
+                    flow: 'free-pilot',
+                    name,
+                    email,
+                    leads: leadCount,
                 }),
             });
             if (response.ok) {
                 setSubmitted(true);
-                // Send the user a calendar invite or link to schedule a meeting
-                const calendarInviteLink = `https://calendly.com/obinnae/ai-consultation`;
-                await fetch('/api/send-mail', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
-                        to: email,
-                        subject: 'Your Free Pilot Meeting Invite',
-                        text: `Hi ${name},\n\nThank you for your interest in our free pilot. 
-The next step is a quick 30-minute consultation call. We'll go over how you currently handle leads, see where dormant contacts might be turning into missed revenue, and figure out whether the pilot is a good fit for you.
-You can pick a time that works best for you here: ${calendarInviteLink}
-If none of the available slots work, just reply to this email and we'll find a time that does.
-Looking forward to talking with you.`,
-                        html: `<div>
-                            Hi ${name},
-                            <p>Thanks for submitting a Free Pilot request for our Lead Reactivation workflow. I'm excited to learn more about your business.</p>
-                            <p>The next step is a quick 30-minute consultation call. We'll go over how you currently handle leads, see where dormant contacts might be turning into missed revenue, and figure out whether the pilot is a good fit for you.</p>
-                            <p>You can pick a time that works best for you here: <a href='${CALENDLY_LINK}' target="_blank" rel="noopener noreferrer">${calendarInviteLink}</a></p>
-                            <p>If none of the available slots work, just reply to this email and we'll find a time that does.</p>
-                            <p>Looking forward to talking with you.</p>
-                        </div>`,
-                    }),
-                }).catch((error) => {
-                    console.error('Error sending calendar invite:', error);
-                });
                 form.reset();
             } else {
                 setError("Something went wrong. Please try again or email us directly.");

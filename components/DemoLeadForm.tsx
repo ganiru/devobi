@@ -21,20 +21,17 @@ const DemoLeadForm: React.FC = () => {
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
         setStatus('loading');
-        const emailBody = {
-            "from": `${formData.email}`,
-            "to": `${formData.to}`,
-            "subject": `${formData.subject}`,
-            "html": `${formData.message}`,
-            "text": `${formData.message}`
-        }
         try {
-            const response = await fetch('/api/send-mail', {
+            // The server owns the recipient and the message body for this flow.
+            const response = await fetch('/api/lead', {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
                 },
-                body: JSON.stringify(emailBody),
+                body: JSON.stringify({
+                    flow: 'demo-lead',
+                    message: formData.message,
+                }),
             });
 
             if (response.ok) {

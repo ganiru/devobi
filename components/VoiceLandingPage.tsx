@@ -21,14 +21,6 @@ const loadCalendlyWidget = () => {
   document.head.appendChild(script);
 };
 
-const escapeHtml = (value: string) => value.replace(/[&<>"']/g, (character) => ({
-  '&': '&amp;',
-  '<': '&lt;',
-  '>': '&gt;',
-  '"': '&quot;',
-  "'": '&#39;',
-}[character] || character));
-
 const PhoneIcon = () => (
   <svg className="w-[22px] h-[22px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
     <path d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
@@ -83,22 +75,20 @@ const VoiceLandingPage: React.FC = () => {
     const name = String(formData.get('name') || '');
     const email = String(formData.get('email') || '');
     const industry = String(formData.get('industry') || '');
-    const safeName = escapeHtml(name);
-    const safeEmail = escapeHtml(email);
-    const safeIndustry = escapeHtml(industry);
-
     setIsLoading(true);
     setError('');
 
     try {
-      const response = await fetch('/api/send-mail', {
+      // One request: the server owns the recipients and both message bodies for
+      // this flow (see /api/lead in server.ts).
+      const response = await fetch('/api/lead', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          to: 'obi@devobi.com',
-          subject: 'New 14-Day Free Pilot Request for Voice Agent',
-          text: `Name: ${name}\nEmail: ${email}\nIndustry: ${industry}`,
-          html: `<div><h2>New 14-Day Free Pilot Request for Voice Agent</h2><p><strong>Name:</strong> ${safeName}</p><p><strong>Email:</strong> ${safeEmail}</p><p><strong>Industry:</strong> ${safeIndustry}</p></div>`,
+          flow: 'voice-landing',
+          name,
+          email,
+          industry,
         }),
       });
 
@@ -106,16 +96,6 @@ const VoiceLandingPage: React.FC = () => {
 
       setSubmitted(true);
       form.reset();
-      await fetch('/api/send-mail', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          to: email,
-          subject: 'Your 14-Day Free Pilot Request for Voice Agent',
-          text: `Hi ${name},\n\nThanks for your interest in the 14-day free pilot for Voice Agent. Choose a time for a quick kickoff call here: ${CALENDLY_LINK}\n\nWe look forward to learning more about your ${industry} business.`,
-          html: `<div><p>Hi ${safeName},</p><p>Thanks for your interest in the 14-day free pilot for Voice Agent. Choose a time for a quick kickoff call using the link below:</p><p><a href="${CALENDLY_LINK}">Schedule your kickoff call</a></p><p>We look forward to learning more about your ${safeIndustry} business.</p></div>`,
-        }),
-      }).catch(() => undefined);
     } catch {
       setError('Something went wrong. Please try again or email us directly.');
     } finally {
