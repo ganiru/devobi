@@ -16,7 +16,10 @@
  */
 
 const DEFAULT_MAX_BODY_BYTES = 3 * 1024 * 1024; // CSV cap is 2 MiB + multipart overhead
-const UPSTREAM_TIMEOUT_MS = 25000;
+// Must stay below the site server's 20s timeout on this fetch: if the gateway
+// outlives its caller, the visitor sees a failed submission while n8n carries
+// on and accepts the CSV, which is the worst of both outcomes.
+const UPSTREAM_TIMEOUT_MS = 15000;
 
 function json(status, body, headers = {}) {
   return new Response(JSON.stringify(body), {
@@ -60,6 +63,13 @@ export default {
     }
 
     const clientIp = request.headers.get('cf-connecting-ip') || 'unknown';
+
+    // A missing binding would otherwise throw and turn every upload into an
+    // opaque 500. Fail closed with a name we can grep for instead.
+    if (!env.WEBHOOK_RATE_LIMITER || typeof env.WEBHOOK_RATE_LIMITER.limit !== 'function') {
+      console.error('WEBHOOK_RATE_LIMITER binding is missing; refusing uploads');
+      return json(503, { error: 'gateway_not_configured' });
+    }
 
     // Per-IP, per-path bucket. Approximate by design (per Cloudflare location),
     // which is why the WAF rule in infra/README.md is layered on top.
