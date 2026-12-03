@@ -35,6 +35,14 @@ const sendMailWebhook =
     process.env.N8N_SEND_MAIL_WEBHOOK_URL ||
     'https://n8n-production-6955.up.railway.app/webhook/a7f3c19e-64b2-4d0a-8f57-2e9b6c3d14a8';
 
+// The gateway Worker serves the CSV path only and expects GATEWAY_TOKEN, so a
+// gateway URL here can only ever 401/404 — which surfaces to visitors as a 502.
+if (/\.workers\.dev(\/|$)/.test(sendMailWebhook)) {
+    console.warn(
+        '[SendMail] N8N_SEND_MAIL_WEBHOOK_URL points at the gateway Worker; send-mail must post to n8n directly.'
+    );
+}
+
 // Lead reactivation intake. The browser never learns this URL or this secret:
 // both live only in the server environment. See infra/README.md for rotation.
 const n8nReactivateWebhook = process.env.N8N_REACTIVATE_WEBHOOK_URL || '';

@@ -1,8 +1,7 @@
 /**
  * n8n webhook gateway.
  *
- * The only public way to reach the lead webhook. It sits on a dedicated host
- * (for example hooks.devobi.com) and:
+ * The public way to reach the lead webhook. It sits on a workers.dev host and:
  *
  *   - serves exactly one path, so scanners walking /webhook/* find nothing
  *   - rejects everything that is not a POST of a multipart form
@@ -92,7 +91,13 @@ export default {
       return json(503, { error: 'gateway_not_configured' });
     }
 
-    const upstreamUrl = new URL(allowedPath, env.N8N_ORIGIN);
+    // The public path and the n8n path are deliberately different values: the
+    // public one is ours to rotate, the n8n one is whatever the workflow's
+    // webhook node actually registered. Forwarding `allowedPath` verbatim only
+    // works when the two happen to be equal, which is how the CSV upload ended
+    // up 404-ing in n8n.
+    const upstreamPath = env.N8N_WEBHOOK_PATH || allowedPath;
+    const upstreamUrl = new URL(upstreamPath, env.N8N_ORIGIN);
     const upstreamHeaders = new Headers();
     upstreamHeaders.set('content-type', contentType);
     // Replace our caller secret with n8n's header-auth credential.

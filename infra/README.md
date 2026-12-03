@@ -112,9 +112,14 @@ That is the gateway URL; no DNS change or custom domain is needed. (A custom
 domain such as `hooks.devobi.com` would work too, but it needs `devobi.com`'s
 zone moved onto Cloudflare first — currently the NS are DreamHost's.)
 
-Point `N8N_ORIGIN` and `WEBHOOK_PATH` in `wrangler.jsonc` at your n8n origin and
-the rotated path before deploying. The path is still the n8n webhook path, so the
-hostname being generic only removes the DNS step, not the shared secret.
+Point `N8N_ORIGIN`, `WEBHOOK_PATH` (the public path callers use) and
+`N8N_WEBHOOK_PATH` (the path the workflow's webhook node actually registered) in
+`wrangler.jsonc` before deploying. They are separate values on purpose: the
+public path is ours to rotate, the n8n one is whatever n8n shows in the webhook
+node (`/webhook/b6aeb04b-87ea-4711-a67e-e89e7ac5f293` for the SELLERS
+workflow). Setting only `WEBHOOK_PATH` is what made every upload 404 in n8n:
+the request passed the token check, then n8n was asked for a path it never
+registered.
 
 The Worker serves only that one path (404 for everything else), rejects non-POST
 and non-multipart bodies, rate limits per IP with the Workers rate limiting
@@ -122,8 +127,9 @@ binding, and requires `x-devobi-key` to equal `GATEWAY_TOKEN` before it replaces
 that header with n8n's `N8N_HEADER_VALUE` and forwards the request.
 
 Rotating the path later means changing `WEBHOOK_PATH`, redeploying the Worker,
-and updating `N8N_WEBHOOK_SECRET`'s URL — no site redeploy is needed for the
-secret itself.
+and updating `N8N_REACTIVATE_WEBHOOK_URL` — no site redeploy is needed for the
+secret itself. Leave `N8N_WEBHOOK_PATH` alone unless the workflow's own webhook
+path changes.
 
 ---
 
@@ -136,8 +142,10 @@ Create a Turnstile widget in the Cloudflare dashboard (Managed mode, hostname
 
 | Variable | Value |
 | --- | --- |
-| `N8N_REACTIVATE_WEBHOOK_URL` | `https://n8n-gateway.<account>.workers.dev/webhook/reactivate-2f9c41d7` |
+| `N8N_REACTIVATE_WEBHOOK_URL` | `https://n8n-gateway.devobi.workers.dev/webhook/reactivate-2f9c41d7` |
 | `N8N_WEBHOOK_SECRET` | the Worker's `GATEWAY_TOKEN` |
+| `N8N_SEND_MAIL_WEBHOOK_URL` | leave unset — the code default is the rotated n8n path |
+| `AUTH_HEADER` | the **n8n Header Auth credential's value** (send-mail posts to n8n directly) |
 | `TURNSTILE_SECRET_KEY` | Turnstile secret key |
 
 **Build-time (Vite, public by design):**
@@ -159,6 +167,12 @@ allowlisted `to`/`subject`/`text`/`html`, fixed sender, 64 KB cap, generic
 errors. Its n8n webhook path was rotated on 2026-12-03 after the old one leaked
 in a public bundle; override it with `N8N_SEND_MAIL_WEBHOOK_URL` if it rotates
 again, so no code change is needed.
+
+Send-mail talks to n8n **directly**, not through the gateway. The gateway serves
+only the CSV path and expects `GATEWAY_TOKEN`, so pointing
+`N8N_SEND_MAIL_WEBHOOK_URL` at it answers 401 (or 404 on any other path) and
+every marketing and voice form shows a 502. `AUTH_HEADER` and `GATEWAY_TOKEN`
+are different secrets and are not interchangeable.
 
 ---
 

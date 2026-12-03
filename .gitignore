@@ -32,3 +32,6 @@ dist-ssr
 
 # local n8n API snapshots (contain workflow JSON)
 .n8n-backups/
+
+# Wrangler local build cache
+.wrangler/

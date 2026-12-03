@@ -15,8 +15,12 @@
     "enabled": true
   },
   "vars": {
-    // Serve exactly one path, and make it the rotated one.
+    // Serve exactly one path, and make it the rotated one. This is the path
+    // callers use; it does not have to match what n8n registered.
     "WEBHOOK_PATH": "/webhook/reactivate-2f9c41d7",
+    // Where that path actually lands in n8n. Must be the workflow's real
+    // webhook path, or every upload 404s after passing auth.
+    "N8N_WEBHOOK_PATH": "/webhook/b6aeb04b-87ea-4711-a67e-e89e7ac5f293",
     "N8N_ORIGIN": "https://n8n-production-6955.up.railway.app",
     "MAX_BODY_BYTES": "3145728"
   },
