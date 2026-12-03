@@ -146,6 +146,9 @@ Create a Turnstile widget in the Cloudflare dashboard (Managed mode, hostname
 | `N8N_WEBHOOK_SECRET` | the Worker's `GATEWAY_TOKEN` |
 | `N8N_SEND_MAIL_WEBHOOK_URL` | leave unset — the code default is the rotated n8n path |
 | `AUTH_HEADER` | the **n8n Header Auth credential's value** (send-mail posts to n8n directly) |
+| `SITE_PASSPHRASE` | the `/sendmail` and `/reactivate` passphrase. Set this **or** `SITE_PASSPHRASE_SHA256`; with neither, both pages stay locked (503 `auth_not_configured`) |
+| `SITE_PASSPHRASE_SHA256` | hex SHA-256 of the passphrase, if you would rather not store it verbatim |
+| `AUTH_SESSION_SECRET` | random 32-byte hex; signs the access cookie. Falls back to `SESSION_SECRET`, then to a per-process key (sessions drop on restart) |
 | `TURNSTILE_SECRET_KEY` | Turnstile secret key |
 
 **Build-time (Vite, public by design):**

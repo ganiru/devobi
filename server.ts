@@ -815,6 +815,113 @@ function isSiteOrigin(req: { get: (name: string) => string | undefined }): boole
     return false;
 }
 
+// ---------------------------------------------------------------------------
+// Private-page passphrase
+//
+// /sendmail and /reactivate are owner-only tools. The passphrase used to be
+// compared in the browser, so it shipped inside the public bundle and the check
+// could be skipped by flipping component state. It now lives only in the server
+// environment, attempts are rate limited, and a correct entry returns an
+// httpOnly, HMAC-signed cookie so a reload does not ask again.
+const ACCESS_COOKIE = 'devobi_access';
+const ACCESS_TTL_MS = 12 * 60 * 60 * 1000;
+
+const sitePassphrase = process.env.SITE_PASSPHRASE || '';
+const sitePassphraseSha256 = (process.env.SITE_PASSPHRASE_SHA256 || '').trim();
+
+// Without a dedicated secret the signing key is per-process, so sessions simply
+// expire on restart. That is a nuisance, not a hole, so boot is not blocked.
+const accessSecret =
+    process.env.AUTH_SESSION_SECRET ||
+    process.env.SESSION_SECRET ||
+    crypto.randomBytes(32).toString('hex');
+
+const expectedPassDigest: Buffer | null = (() => {
+    if (sitePassphraseSha256) {
+        const parsed = Buffer.from(sitePassphraseSha256, 'hex');
+        if (parsed.length === 32) return parsed;
+        console.error('[Auth] SITE_PASSPHRASE_SHA256 is not a hex SHA-256 digest; every passphrase will be refused.');
+        return null;
+    }
+    if (sitePassphrase) return crypto.createHash('sha256').update(sitePassphrase).digest();
+    return null;
+})();
+
+if (!expectedPassDigest) {
+    console.error(
+        '[Auth] Neither SITE_PASSPHRASE nor SITE_PASSPHRASE_SHA256 is set; /sendmail and /reactivate stay locked.',
+    );
+}
+
+const authLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    max: 10,
+    standardHeaders: true,
+    legacyHeaders: false,
+    message: { success: false, error: 'too_many_attempts' },
+});
+
+function accessSignature(expiresAt: number): string {
+    return crypto.createHmac('sha256', accessSecret).update(`devobi-access:${expiresAt}`).digest('base64url');
+}
+
+function hasAccessCookie(req: { headers: { cookie?: string } }): boolean {
+    const header = req.headers.cookie;
+    if (!header) return false;
+    const raw = header
+        .split(';')
+        .map((part) => part.trim())
+        .find((part) => part.startsWith(`${ACCESS_COOKIE}=`));
+    if (!raw) return false;
+    let value: string;
+    try {
+        value = decodeURIComponent(raw.slice(ACCESS_COOKIE.length + 1));
+    } catch {
+        return false;
+    }
+    const [expiresRaw, signature] = value.split('.');
+    const expiresAt = Number(expiresRaw);
+    if (!Number.isFinite(expiresAt) || expiresAt <= Date.now() || !signature) return false;
+    const expected = Buffer.from(accessSignature(expiresAt));
+    const given = Buffer.from(signature);
+    return given.length === expected.length && crypto.timingSafeEqual(given, expected);
+}
+
+app.get('/api/auth/session', (req, res) => {
+    res.setHeader('Cache-Control', 'no-store');
+    res.json({ authenticated: hasAccessCookie(req) });
+});
+
+app.post('/api/auth/verify', authLimiter, (req, res) => {
+    res.setHeader('Cache-Control', 'no-store');
+    if (!expectedPassDigest) {
+        return res.status(503).json({ success: false, error: 'auth_not_configured' });
+    }
+    if (!isSiteOrigin(req)) {
+        return res.status(403).json({ success: false, error: 'forbidden' });
+    }
+    const candidate = typeof req.body?.passphrase === 'string' ? req.body.passphrase.slice(0, 200) : '';
+    if (!candidate) {
+        return res.status(400).json({ success: false, error: 'invalid_passphrase' });
+    }
+
+    const given = crypto.createHash('sha256').update(candidate).digest();
+    if (!crypto.timingSafeEqual(given, expectedPassDigest)) {
+        console.warn(`[Auth] Wrong passphrase from ${req.ip}`);
+        return res.status(401).json({ success: false, error: 'invalid_passphrase' });
+    }
+
+    const expiresAt = Date.now() + ACCESS_TTL_MS;
+    res.cookie(ACCESS_COOKIE, `${expiresAt}.${accessSignature(expiresAt)}`, {
+        httpOnly: true,
+        sameSite: 'lax',
+        secure: process.env.NODE_ENV === 'production',
+        maxAge: ACCESS_TTL_MS,
+        path: '/',
+    });
+    return res.json({ success: true });
+});
+
 app.post('/api/send-mail', sendMailLimiter, async (req, res) => {
     const declaredLength = Number(req.headers['content-length'] || 0);
     if (Number.isFinite(declaredLength) && declaredLength > MAX_MAIL_BODY_BYTES) {
