@@ -38,7 +38,7 @@ export type RevenueCalculatorProps = {
 };
 
 const CheckIcon = () => (
-  <svg className="w-5 h-5 text-accent" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.5">
+  <svg className="w-5 h-5 text-accent-ink" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.5">
     <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
   </svg>
 );
@@ -47,7 +47,7 @@ export default function RevenueCalculator({
   title = "What's Your Dormant Lead Database Worth?",
   headline = (
     <>
-      See the upside in your <span className="text-accent">existing database.</span>
+      See the upside in your <span className="text-accent-ink">existing database.</span>
     </>
   ),
   description = 'Unlike cheap lead gen where you fight over shared contacts, this is your exclusive data. See what just a 2% reactivation rate could mean for your bottom line this month.',
@@ -111,7 +111,7 @@ export default function RevenueCalculator({
                     onChange={(e) => setCalcLeads(Number(e.target.value))}
                     className="w-full h-2 bg-line rounded-lg appearance-none cursor-pointer accent-accent"
                   />
-                  <div className="text-right font-mono font-bold text-accent mt-1">{calcLeads.toLocaleString()}</div>
+                  <div className="text-right font-mono font-bold text-accent-ink mt-1">{calcLeads.toLocaleString()}</div>
                 </div>
                 <div>
                   <label className="block text-sm font-semibold text-muted mb-2">{jobValueLabel}</label>
@@ -124,12 +124,12 @@ export default function RevenueCalculator({
                     onChange={(e) => setCalcJobValue(Number(e.target.value))}
                     className="w-full h-2 bg-line rounded-lg appearance-none cursor-pointer accent-accent"
                   />
-                  <div className="text-right font-mono font-bold text-accent mt-1">${calcJobValue.toLocaleString()}</div>
+                  <div className="text-right font-mono font-bold text-accent-ink mt-1">${calcJobValue.toLocaleString()}</div>
                 </div>
                 <div className="bg-surface-alt p-6 lg:p-8 rounded-xl text-center border border-line">
                   <p className="text-sm text-muted font-semibold mb-1 uppercase tracking-wide">{resultLabel}</p>
                   <p className="text-sm text-muted/60 mb-3">{resultFootnote}</p>
-                  <div className="text-[clamp(2.5rem,5vw,3.75rem)] font-extrabold text-accent leading-none">
+                  <div className="text-[clamp(2.5rem,5vw,3.75rem)] font-extrabold text-accent-ink leading-none">
                     ${projected.toLocaleString(undefined, { maximumFractionDigits: 0 })}
                   </div>
                 </div>

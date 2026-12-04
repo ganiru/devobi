@@ -266,9 +266,9 @@ const Chatbot: React.FC = () => {
           ol: ({ ...props }) => <ol className="list-decimal ml-5 mb-3 space-y-1" {...props} />,
           li: ({ ...props }) => <li className="mb-1" {...props} />,
           p: ({ ...props }) => <p className="mb-3 last:mb-0" {...props} />,
-          a: ({ ...props }) => <a className="text-accent hover:text-accent-dark underline font-medium" target="_blank" rel="noopener noreferrer" {...props} />,
+          a: ({ ...props }) => <a className="text-accent-ink hover:text-accent-dark underline font-medium" target="_blank" rel="noopener noreferrer" {...props} />,
           strong: ({ ...props }) => <strong className="font-bold text-ink" {...props} />,
-          code: ({ ...props }) => <code className="bg-line/50 px-1 rounded text-accent font-mono text-xs" {...props} />,
+          code: ({ ...props }) => <code className="bg-line/50 px-1 rounded text-accent-ink font-mono text-xs" {...props} />,
           blockquote: ({ ...props }) => <blockquote className="border-l-2 border-accent pl-3 italic text-muted my-2" {...props} />,
         }}
       >

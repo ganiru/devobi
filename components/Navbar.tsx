@@ -1,7 +1,9 @@
 import React from 'react';
 import { useLocation } from 'react-router-dom';
+import { useTheme } from './ThemeContext';
 
 const Navbar: React.FC = () => {
+  const { theme, toggle } = useTheme();
   const { pathname } = useLocation();
   const normalizedPath = pathname.replace(/\/+$/, '');
   const isVoicePage = normalizedPath === '/voice';
@@ -16,9 +18,16 @@ const Navbar: React.FC = () => {
     <nav className="sticky top-0 z-50 bg-cream border-b border-line">
       <div className="max-w-page mx-auto px-6 flex items-center justify-between h-[68px]">
         <a href="/" className="flex items-center gap-2.5 no-underline">
-          <img src="/images/devobi-emblem.png" alt="" aria-hidden="true" className="h-[34px] w-auto mix-blend-screen" />
+          {/* The PNG has a black field. Screen knocks it out on the dark theme;
+              multiply keeps the mark black on the ivory light theme. */}
+          <img
+            src="/images/devobi-emblem.png"
+            alt=""
+            aria-hidden="true"
+            className="h-[34px] w-auto mix-blend-screen [.light_&]:mix-blend-multiply"
+          />
           <span className="font-extrabold text-lg tracking-tight text-ink">
-            Dev<span className="text-accent">Obi</span>
+            Dev<span className="text-accent-ink">Obi</span>
           </span>
         </a>
         {!hideNavLinks && (
@@ -37,6 +46,24 @@ const Navbar: React.FC = () => {
           </div>
         )}
         <div className="flex items-center gap-3">
+          <button
+            type="button"
+            onClick={toggle}
+            className="w-9 h-9 flex items-center justify-center rounded-full border border-line text-muted hover:text-ink hover:border-ink transition-colors"
+            aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
+            title={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
+          >
+            {theme === 'dark' ? (
+              <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="4" />
+                <path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42" />
+              </svg>
+            ) : (
+              <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+              </svg>
+            )}
+          </button>
           <a
             href="https://calendly.com/obinnae/ai-consultation"
             target="_blank"

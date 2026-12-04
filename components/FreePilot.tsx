@@ -71,7 +71,7 @@ const FreePilot: React.FC = () => {
                         href={LOOM_LINK}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-2 text-accent hover:text-accent-dark text-sm font-medium transition-colors"
+                        className="inline-flex items-center gap-2 text-accent-ink hover:text-accent-dark text-sm font-medium transition-colors"
                     >
                         <span>🎥</span>
                         Watch demo in new tab
@@ -79,8 +79,8 @@ const FreePilot: React.FC = () => {
                 </div>
                 {submitted ? (
                     <div className="text-center py-12">
-                        <h3 className="text-2xl font-bold text-accent mb-4">We've received your submission!</h3>
-                        <h5 className="text-accent">You should be receiving a meeting invite shortly. Please check your spam and trash folders as well.</h5>
+                        <h3 className="text-2xl font-bold text-gold-light mb-4">We've received your submission!</h3>
+                        <h5 className="text-accent-ink">You should be receiving a meeting invite shortly. Please check your spam and trash folders as well.</h5>
                     </div>
                 ) : (
                     <div>
@@ -102,15 +102,15 @@ const FreePilot: React.FC = () => {
                             <h2 className="font-semibold text-lg mb-4 text-center text-ink">You'll get:</h2>
                             <ul className="space-y-3 text-muted">
                                 <li className="flex items-start gap-3">
-                                    <span className="text-accent mt-1">✓</span>
+                                    <span className="text-accent-ink mt-1">✓</span>
                                     <span>Your old leads getting re-engaged automatically — see real responses happen in real time</span>
                                 </li>
                                 <li className="flex items-start gap-3">
-                                    <span className="text-accent mt-1">✓</span>
+                                    <span className="text-accent-ink mt-1">✓</span>
                                     <span>At least 3 qualified responses from your database — or you pay nothing</span>
                                 </li>
                                 <li className="flex items-start gap-3">
-                                    <span className="text-accent mt-1">✓</span>
+                                    <span className="text-accent-ink mt-1">✓</span>
                                     <span>A quick recap call after the pilot to review results and next steps</span>
                                 </li>
                             </ul>

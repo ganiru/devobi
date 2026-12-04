@@ -34,13 +34,13 @@ const LightningIcon = () => (
 );
 
 const CheckIcon = () => (
-  <svg className="w-[18px] h-[18px] text-accent flex-shrink-0 mt-[3px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+  <svg className="w-[18px] h-[18px] text-accent-ink flex-shrink-0 mt-[3px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
     <path d="M20 6 9 17l-5-5" />
   </svg>
 );
 
 const Eyebrow = ({ children, dark }: { children: React.ReactNode; dark?: boolean }) => (
-  <span className={`inline-flex items-center gap-2 text-[0.76rem] font-semibold tracking-[0.14em] uppercase rounded-full px-[14px] py-[7px] ${dark ? 'text-[#B7B1A4] border border-[#3A352B] bg-transparent' : 'text-muted border border-line bg-surface'}`}>
+  <span className={`inline-flex items-center gap-2 text-[0.76rem] font-semibold tracking-[0.14em] uppercase rounded-full px-[14px] py-[7px] ${dark ? 'text-panel-muted border border-panel-line bg-transparent' : 'text-muted border border-line bg-surface'}`}>
     <span className="w-[7px] h-[7px] rounded-full bg-accent" />
     {children}
   </span>
@@ -137,19 +137,19 @@ const VoiceLandingPage: React.FC = () => {
         <div className="wrap grid grid-cols-1 sm:grid-cols-3 gap-10">
           <div className="text-center max-sm:pb-7 max-sm:border-b border-line sm:border-r sm:pr-10 last:border-r-0">
             <div className="text-[clamp(2rem,3.4vw,2.7rem)] font-extrabold tracking-[-0.03em]">
-              <em className="not-italic text-accent">24/7</em>
+              <em className="not-italic text-accent-ink">24/7</em>
             </div>
             <p className="text-muted text-[0.92rem] max-w-[30ch] mx-auto mt-[6px]">never miss a lead after hours, on weekends, or while you’re in the field</p>
           </div>
           <div className="text-center max-sm:pb-7 max-sm:border-b border-line sm:border-r sm:pr-10 last:border-r-0">
             <div className="text-[clamp(2rem,3.4vw,2.7rem)] font-extrabold tracking-[-0.03em]">
-              <em className="not-italic text-accent">&lt;1</em> <span className="text-[1.1rem] align-middle">ring</span>
+              <em className="not-italic text-accent-ink">&lt;1</em> <span className="text-[1.1rem] align-middle">ring</span>
             </div>
             <p className="text-muted text-[0.92rem] max-w-[30ch] mx-auto mt-[6px]">customers get a fast, human-sounding response instead of voicemail</p>
           </div>
           <div className="text-center">
             <div className="text-[clamp(2rem,3.4vw,2.7rem)] font-extrabold tracking-[-0.03em]">
-              <em className="not-italic text-accent">3x</em>
+              <em className="not-italic text-accent-ink">3x</em>
             </div>
             <p className="text-muted text-[0.92rem] max-w-[30ch] mx-auto mt-[6px]">more consistent follow-up than manual teams trying to juggle everything</p>
           </div>
@@ -171,7 +171,7 @@ const VoiceLandingPage: React.FC = () => {
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5 max-w-[820px] mx-auto">
             <div className="bg-surface border border-line rounded-[4px] p-[30px]">
-              <div className="w-[44px] h-[44px] rounded-[3px] bg-accent-soft text-accent flex items-center justify-center mb-[18px]">
+              <div className="w-[44px] h-[44px] rounded-[3px] bg-accent-soft text-accent-ink flex items-center justify-center mb-[18px]">
                 <PhoneIcon />
               </div>
               <h3 className="text-ink text-[1.15rem] font-extrabold tracking-[-0.02em] mb-[10px]">Answers and qualifies</h3>
@@ -180,7 +180,7 @@ const VoiceLandingPage: React.FC = () => {
               </p>
             </div>
             <div className="bg-surface border border-line rounded-[4px] p-[30px]">
-              <div className="w-[44px] h-[44px] rounded-[3px] bg-accent-soft text-accent flex items-center justify-center mb-[18px]">
+              <div className="w-[44px] h-[44px] rounded-[3px] bg-accent-soft text-accent-ink flex items-center justify-center mb-[18px]">
                 <LightningIcon />
               </div>
               <h3 className="text-ink text-[1.15rem] font-extrabold tracking-[-0.02em] mb-[10px]">Books instantly</h3>
@@ -219,13 +219,13 @@ const VoiceLandingPage: React.FC = () => {
 
       <section id="pilot" className="py-0 pb-[88px]">
         <div className="wrap">
-          <div className="bg-surface border border-line text-[#F5F2E9] rounded-[2px] p-8 max-lg:p-[44px_28px] grid grid-cols-1 lg:grid-cols-2 gap-14 items-center">
+          <div className="bg-surface border border-line text-panel-ink rounded-[2px] p-8 max-lg:p-[44px_28px] grid grid-cols-1 lg:grid-cols-2 gap-14 items-center">
             <div>
               <Eyebrow dark>Built for Real Teams</Eyebrow>
               <h2 className="text-[clamp(1.9rem,3.6vw,2.6rem)] font-extrabold tracking-[-0.03em] leading-[1.12] text-white mt-[18px] mb-[14px]">
                 Let your AI agent handle the first response so your team can focus on the work.
               </h2>
-              <p className="text-[1.13rem] text-[#B7B1A4] max-w-[56ch]">
+              <p className="text-[1.13rem] text-panel-muted max-w-[56ch]">
                 From missed calls to appointment capture, the voice system can become your silent front desk — always available, always polite, always moving the opportunity forward.
               </p>
               <ul className="list-none mt-[26px] flex flex-col gap-3">
@@ -234,18 +234,18 @@ const VoiceLandingPage: React.FC = () => {
                 <li className="flex gap-3 items-start text-[0.95rem]"><CheckIcon />No heavy software setup required</li>
               </ul>
               <div className="mt-[30px]">
-                <a href={CALENDLY_LINK} onClick={openCalendly} className="inline-flex items-center gap-2 font-semibold text-[0.95rem] no-underline rounded-full px-[26px] py-[13px] border border-[#3A352B] text-white hover:border-white transition-colors">
+                <a href={CALENDLY_LINK} onClick={openCalendly} className="inline-flex items-center gap-2 font-semibold text-[0.95rem] no-underline rounded-full px-[26px] py-[13px] border border-panel-line text-white hover:border-white transition-colors">
                   Book a free consultation
                 </a>
               </div>
             </div>
-            <div className="bg-[#221E17] border border-[#373226] rounded-[2px] p-9">
-              <div className="text-[1.4rem] font-extrabold tracking-[-0.02em] mb-2 text-white">Request your free 14-day pilot</div>
-              <p className="text-[0.88rem] text-[#B7B1A4] mb-6">Tell us a little about your business. We'll be in touch to arrange your kickoff call.</p>
+            <div className="bg-panel border border-panel-line rounded-[2px] p-9">
+              <div className="text-[1.4rem] font-extrabold tracking-[-0.02em] mb-2 text-panel-ink">Request your free 14-day pilot</div>
+              <p className="text-[0.88rem] text-panel-muted mb-6">Tell us a little about your business. We'll be in touch to arrange your kickoff call.</p>
               {submitted ? (
                 <div className="text-center py-12" role="status">
-                  <h3 className="text-2xl font-bold text-accent mb-4">We've received your request.</h3>
-                  <p className="text-[#B7B1A4]">Check your inbox for next steps and a link to schedule your kickoff call.</p>
+                  <h3 className="text-2xl font-bold text-gold-light mb-4">We've received your request.</h3>
+                  <p className="text-panel-muted">Check your inbox for next steps and a link to schedule your kickoff call.</p>
                 </div>
               ) : (
                 <form onSubmit={handlePilotSubmit} className="flex flex-col gap-3">
@@ -256,7 +256,7 @@ const VoiceLandingPage: React.FC = () => {
                     placeholder="Your name"
                     required
                     autoComplete="name"
-                    className="w-full px-5 py-[13px] text-[0.95rem] bg-black/30 border border-line text-ink placeholder:text-muted/50 outline-none focus:ring-2 focus:ring-accent transition-all"
+                    className="w-full px-5 py-[13px] text-[0.95rem] bg-black/30 border border-panel-line text-panel-ink placeholder:text-panel-muted/60 outline-none focus:ring-2 focus:ring-accent transition-all"
                   />
                   <input
                     type="email"
@@ -264,13 +264,13 @@ const VoiceLandingPage: React.FC = () => {
                     placeholder="Your email"
                     required
                     autoComplete="email"
-                    className="w-full px-5 py-[13px] text-[0.95rem] bg-black/30 border border-line text-ink placeholder:text-muted/50 outline-none focus:ring-2 focus:ring-accent transition-all"
+                    className="w-full px-5 py-[13px] text-[0.95rem] bg-black/30 border border-panel-line text-panel-ink placeholder:text-panel-muted/60 outline-none focus:ring-2 focus:ring-accent transition-all"
                   />
                   <select
                     name="industry"
                     required
                     defaultValue=""
-                    className="w-full px-5 py-[13px] text-[0.95rem] bg-black/30 border border-line text-ink outline-none focus:ring-2 focus:ring-accent transition-all appearance-none"
+                    className="w-full px-5 py-[13px] text-[0.95rem] bg-black/30 border border-panel-line text-panel-ink outline-none focus:ring-2 focus:ring-accent transition-all appearance-none"
                   >
                     <option value="" disabled>Select your industry...</option>
                     <option value="HVAC">HVAC</option>

@@ -21,13 +21,13 @@ const RecoveryIcon = () => (
 );
 
 const CheckIcon = () => (
-  <svg className="w-[18px] h-[18px] text-accent flex-shrink-0 mt-[3px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+  <svg className="w-[18px] h-[18px] text-accent-ink flex-shrink-0 mt-[3px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
     <path d="M20 6 9 17l-5-5" />
   </svg>
 );
 
 const Eyebrow = ({ children, dark }: { children: React.ReactNode; dark?: boolean }) => (
-  <span className={`inline-flex items-center gap-2 text-[0.76rem] font-semibold tracking-[0.14em] uppercase rounded-[2px] px-[14px] py-[7px] ${dark ? 'text-[#B7B1A4] border border-[#3A352B] bg-transparent' : 'text-muted border border-line bg-surface'}`}>
+  <span className={`inline-flex items-center gap-2 text-[0.76rem] font-semibold tracking-[0.14em] uppercase rounded-[2px] px-[14px] py-[7px] ${dark ? 'text-panel-muted border border-panel-line bg-transparent' : 'text-muted border border-line bg-surface'}`}>
     <span className="w-[7px] h-[7px] rounded-full bg-accent" />
     {children}
   </span>
@@ -81,19 +81,19 @@ const PlumbersLandingPage: React.FC = () => {
         <div className="wrap grid grid-cols-1 sm:grid-cols-3 gap-10">
           <div className="text-center max-sm:pb-7 max-sm:border-b border-line sm:border-r sm:pr-10 last:border-r-0">
             <div className="text-[clamp(2rem,3.4vw,2.7rem)] font-extrabold tracking-[-0.03em]">
-              <em className="not-italic text-accent">24/7</em>
+              <em className="not-italic text-accent-ink">24/7</em>
             </div>
             <p className="text-muted text-[0.92rem] max-w-[30ch] mx-auto mt-[6px]">never miss a call, even after hours</p>
           </div>
           <div className="text-center max-sm:pb-7 max-sm:border-b border-line sm:border-r sm:pr-10 last:border-r-0">
             <div className="text-[clamp(2rem,3.4vw,2.7rem)] font-extrabold tracking-[-0.03em]">
-              &lt;<em className="not-italic text-accent">1 ring</em>
+              &lt;<em className="not-italic text-accent-ink">1 ring</em>
             </div>
             <p className="text-muted text-[0.92rem] max-w-[30ch] mx-auto mt-[6px]">before Aura picks up and starts qualifying</p>
           </div>
           <div className="text-center">
             <div className="text-[clamp(2rem,3.4vw,2.7rem)] font-extrabold tracking-[-0.03em]">
-              <em className="not-italic text-accent">25 yrs</em>
+              <em className="not-italic text-accent-ink">25 yrs</em>
             </div>
             <p className="text-muted text-[0.92rem] max-w-[30ch] mx-auto mt-[6px]">engineering experience behind it</p>
           </div>
@@ -133,7 +133,7 @@ const PlumbersLandingPage: React.FC = () => {
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5 max-w-[820px] mx-auto">
             <div className="bg-surface border border-line rounded-[2px] p-[30px]">
-              <div className="w-[44px] h-[44px] rounded-[2px] bg-accent-soft text-accent flex items-center justify-center mb-[18px]">
+              <div className="w-[44px] h-[44px] rounded-[2px] bg-accent-soft text-accent-ink flex items-center justify-center mb-[18px]">
                 <PhoneIcon />
               </div>
               <h3 className="text-ink text-[1.15rem] font-extrabold tracking-[-0.02em] mb-[10px]">Aura answers the phone</h3>
@@ -143,7 +143,7 @@ const PlumbersLandingPage: React.FC = () => {
               </p>
             </div>
             <div className="bg-surface border border-line rounded-[2px] p-[30px]">
-              <div className="w-[44px] h-[44px] rounded-[2px] bg-accent-soft text-accent flex items-center justify-center mb-[18px]">
+              <div className="w-[44px] h-[44px] rounded-[2px] bg-accent-soft text-accent-ink flex items-center justify-center mb-[18px]">
                 <RecoveryIcon />
               </div>
               <h3 className="text-ink text-[1.15rem] font-extrabold tracking-[-0.02em] mb-[10px]">Nobody falls through</h3>
@@ -161,7 +161,7 @@ const PlumbersLandingPage: React.FC = () => {
         title="What Are Missed Calls Costing You?"
         headline={
           <>
-            Every call you miss is a job <span className="text-accent">someone else books.</span>
+            Every call you miss is a job <span className="text-accent-ink">someone else books.</span>
           </>
         }
         description="Voicemails and busy signals are jobs walking to the contractor down the street. See what answering every call — nights, weekends, mid-job — could be worth this month."
@@ -204,13 +204,13 @@ const PlumbersLandingPage: React.FC = () => {
       {/* CTA — dark card with embedded pilot contact form */}
       <section id="pilot" className="py-0 pb-[88px]">
         <div className="wrap">
-          <div className="bg-surface border border-line text-[#F5F2E9] rounded-[2px] p-16 max-lg:p-[44px_28px] grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-14 items-center">
+          <div className="bg-surface border border-line text-panel-ink rounded-[2px] p-16 max-lg:p-[44px_28px] grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-14 items-center">
             <div>
               <Eyebrow dark>Limited Pilot Spots — DFW Plumbers</Eyebrow>
               <h2 className="text-[clamp(1.9rem,3.6vw,2.6rem)] font-extrabold tracking-[-0.03em] leading-[1.12] text-white mt-[18px] mb-[14px]">
                 See it work before you decide anything.
               </h2>
-              <p className="text-[1.13rem] text-[#B7B1A4] max-w-[56ch] mb-[30px]">
+              <p className="text-[1.13rem] text-panel-muted max-w-[56ch] mb-[30px]">
                 Call the live demo line and talk to Aura yourself — the same way one of your customers would
                 at midnight. Then let's talk about putting it on your number.
               </p>
@@ -225,7 +225,7 @@ const PlumbersLandingPage: React.FC = () => {
                 >
                   Talk to Aura Right Now →
                 </button>
-                <a href={CALENDLY_LINK} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 font-semibold text-[0.95rem] no-underline rounded-[2px] px-[26px] py-[13px] border border-[#3A352B] text-white hover:border-white transition-colors">
+                <a href={CALENDLY_LINK} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 font-semibold text-[0.95rem] no-underline rounded-[2px] px-[26px] py-[13px] border border-panel-line text-white hover:border-white transition-colors">
                   Book a Strategy Call
                 </a>
               </div>

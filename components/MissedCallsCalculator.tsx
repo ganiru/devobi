@@ -40,7 +40,7 @@ export type MissedCallsCalculatorProps = {
 };
 
 const CheckIcon = () => (
-  <svg className="w-5 h-5 text-accent" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.5">
+  <svg className="w-5 h-5 text-accent-ink" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.5">
     <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
   </svg>
 );
@@ -49,7 +49,7 @@ export default function MissedCallsCalculator({
   title = 'What Are Missed Calls Costing You?',
   headline = (
     <>
-      Every call you miss is a job <span className="text-accent">someone else books.</span>
+      Every call you miss is a job <span className="text-accent-ink">someone else books.</span>
     </>
   ),
   description = 'Voicemails and busy signals are jobs walking to the contractor down the street. See what answering every call — nights, weekends, mid-job — could be worth this month.',
@@ -116,7 +116,7 @@ export default function MissedCallsCalculator({
                     onChange={(e) => setMissedCalls(Number(e.target.value))}
                     className="w-full h-2 bg-line rounded-lg appearance-none cursor-pointer accent-accent"
                   />
-                  <div className="text-right font-mono font-bold text-accent mt-1">{missedCalls.toLocaleString()}</div>
+                  <div className="text-right font-mono font-bold text-accent-ink mt-1">{missedCalls.toLocaleString()}</div>
                 </div>
                 <div>
                   <label className="block text-sm font-semibold text-muted mb-2">{jobValueLabel}</label>
@@ -129,12 +129,12 @@ export default function MissedCallsCalculator({
                     onChange={(e) => setCalcJobValue(Number(e.target.value))}
                     className="w-full h-2 bg-line rounded-lg appearance-none cursor-pointer accent-accent"
                   />
-                  <div className="text-right font-mono font-bold text-accent mt-1">${calcJobValue.toLocaleString()}</div>
+                  <div className="text-right font-mono font-bold text-accent-ink mt-1">${calcJobValue.toLocaleString()}</div>
                 </div>
                 <div className="bg-surface-alt p-6 lg:p-8 rounded-xl text-center border border-line">
                   <p className="text-sm text-muted font-semibold mb-1 uppercase tracking-wide">{resultLabel}</p>
                   <p className="text-sm text-muted/60 mb-3">{resultFootnote}</p>
-                  <div className="text-[clamp(2.5rem,5vw,3.75rem)] font-extrabold text-accent leading-none">
+                  <div className="text-[clamp(2.5rem,5vw,3.75rem)] font-extrabold text-accent-ink leading-none">
                     ${projected.toLocaleString(undefined, { maximumFractionDigits: 0 })}
                   </div>
                   <p className="mt-3 text-sm font-semibold text-muted">

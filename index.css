@@ -19,8 +19,19 @@
   --color-line: #2E2820;
   --color-accent: #C9A227;
   --color-accent-dark: #A8861B;
+  /* Gold as *text*. The bright brand gold is only 2.4:1 on paper, so the
+     light palette swaps in an antique gold for text and keeps the bright one
+     for fills (black on #C9A227 is 8.7:1). */
+  --color-accent-ink: #D4AF37;
   --color-accent-soft: rgba(201, 162, 39, 0.12);
   --color-dark: #0A0908;
+  /* The black "luxury card" panels are brand furniture, not theme surfaces:
+     they stay dark in both palettes so the ivory light theme reads as an
+     ivory page with black cards. Defined once here; .light inherits them. */
+  --color-panel: #221E17;
+  --color-panel-line: #373226;
+  --color-panel-ink: #F5F1E8;
+  --color-panel-muted: #B7B1A4;
 }
 
 .dark {
@@ -35,8 +46,29 @@
   --color-line: #2E2820;
   --color-accent: #C9A227;
   --color-accent-dark: #A8861B;
+  --color-accent-ink: #D4AF37;
   --color-accent-soft: rgba(201, 162, 39, 0.12);
   --color-dark: #0A0908;
+}
+
+/* Opt-in light palette, toggled from the navbar. Declared last so it wins
+   over .dark (both are single-class selectors). The black CTA bands keep
+   --color-dark near-black on purpose: ivory page, black bands, brand gold. */
+.light {
+  color-scheme: light;
+  --color-bg: #F6F1E7;
+  --color-surface: #FCF9F2;
+  --color-surface-alt: #EFE8D9;
+  --color-cream: #F6F1E7;
+  --color-cream-alt: #FCF9F2;
+  --color-ink: #16130E;
+  --color-muted: #5E574B;
+  --color-line: #DFD5C1;
+  --color-accent: #C9A227;
+  --color-accent-dark: #A8861B;
+  --color-accent-ink: #7A5E0F;
+  --color-accent-soft: rgba(201, 162, 39, 0.14);
+  --color-dark: #14110D;
 }
 
 html {
