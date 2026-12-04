@@ -10,12 +10,44 @@ import react from '@vitejs/plugin-react';
  * the SSR entry needs React + the component tree compiled for Node, which is a
  * different target from the client bundle. It is still the same `seo/` source,
  * so prerendered output and runtime output cannot drift.
+ *
+ * The SSR entry is compiled with `vite build --ssr` first (see closeBundle):
+ * the tree imports `prompts/system-prompt.txt?raw`, which tsx cannot load, so
+ * the prerenderer imports the Vite-built bundle from `dist-ssr/ssr.js`.
  */
 function prerenderPlugin(): Plugin {
+  // Set from configResolved: during `vite build --ssr` this plugin must stay
+  // quiet, otherwise it would re-enter itself (the SSR build is a build too).
+  let isSsrBuild = false;
   return {
     name: 'devobi-prerender',
     apply: 'build',
+    configResolved(config) {
+      isSsrBuild = Boolean(config.build.ssr);
+    },
     closeBundle() {
+      if (isSsrBuild) return;
+      // The SSR entry cannot be rendered straight from source with tsx: the
+      // component tree imports `prompts/system-prompt.txt?raw`, and tsx parses
+      // that text file as JavaScript ("Unexpected identifier 'are'"). Building
+      // the entry with Vite first inlines the text (and drops the CSS), so the
+      // prerenderer can import the plain-JS bundle instead. See seo/prerender.ts.
+      const ssrBuild = spawnSync(
+        process.execPath,
+        [
+          path.resolve(__dirname, 'node_modules/vite/bin/vite.js'),
+          'build',
+          '--ssr',
+          'seo/ssr.tsx',
+          '--outDir',
+          'dist-ssr',
+          '--emptyOutDir',
+        ],
+        { stdio: 'inherit', cwd: __dirname },
+      );
+      if (ssrBuild.status !== 0) {
+        this.error(`SSR bundle build failed with exit code ${ssrBuild.status}`);
+      }
       const outDir = path.resolve(__dirname, 'dist');
       const result = spawnSync(
         process.execPath,

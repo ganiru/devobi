@@ -89,8 +89,12 @@ export async function prerender(outDir: string): Promise<string[]> {
   const rawTemplate = await fs.readFile(templatePath, 'utf8');
   const template = cleanTemplate(rawTemplate);
 
-  // Loaded lazily: this pulls in React + the whole component tree.
-  const { renderBody } = await import('./ssr.js');
+  // Loaded lazily: this pulls in React + the whole component tree, already
+  // compiled by `vite build --ssr` (see vite.config.ts). Importing the source
+  // entry directly does not work: tsx tries to parse
+  // `prompts/system-prompt.txt?raw` as JavaScript and the build dies with
+  // "Unexpected identifier 'are'". The Vite bundle inlines that text.
+  const { renderBody } = await import('../dist-ssr/ssr.js');
 
   const written: string[] = [];
 
