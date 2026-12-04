@@ -98,7 +98,7 @@ const FreePilot: React.FC = () => {
                         {/* What You Get + Short Form — side by side on desktop, stacked on mobile */}
                         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">
                         {/* What You Get */}
-                        <div className="bg-white dark:bg-gray-800 border border-line rounded-md p-6">
+                        <div className="bg-surface border border-line rounded-md p-6">
                             <h2 className="font-semibold text-lg mb-4 text-center text-ink">You'll get:</h2>
                             <ul className="space-y-3 text-muted">
                                 <li className="flex items-start gap-3">
@@ -150,17 +150,17 @@ const FreePilot: React.FC = () => {
                                     required
                                     className="w-full px-5 py-[13px] text-[0.95rem] bg-transparent dark:bg-black/20 border border-line text-ink outline-none focus:ring-2 focus:ring-accent transition-all appearance-none"
                                 >
-                                    <option value="" className="bg-white dark:bg-gray-800">Select a range...</option>
-                                    <option value="50-100" className="bg-white dark:bg-gray-800">50 – 100 leads</option>
-                                    <option value="100-500" className="bg-white dark:bg-gray-800">100 – 500 leads</option>
-                                    <option value="500-1000" className="bg-white dark:bg-gray-800">500 – 1,000 leads</option>
-                                    <option value="1000+" className="bg-white dark:bg-gray-800">1,000+ leads</option>
+                                    <option value="" className="bg-surface">Select a range...</option>
+                                    <option value="50-100" className="bg-surface">50 – 100 leads</option>
+                                    <option value="100-500" className="bg-surface">100 – 500 leads</option>
+                                    <option value="500-1000" className="bg-surface">500 – 1,000 leads</option>
+                                    <option value="1000+" className="bg-surface">1,000+ leads</option>
                                 </select>
                             </div>
                             <button
                                 type="submit"
                                 disabled={!selectedLeads || isLoading}
-                                className="md:col-span-2 cursor-pointer font-semibold text-[0.95rem] no-underline px-[26px] py-[13px] bg-accent text-white hover:bg-accent-dark disabled:bg-gray-600 disabled:cursor-not-allowed transition-colors w-full"
+                                className="md:col-span-2 cursor-pointer font-semibold text-[0.95rem] no-underline px-[26px] py-[13px] bg-accent text-black hover:bg-gold-light disabled:bg-surface-alt disabled:text-muted disabled:cursor-not-allowed transition-colors w-full"
                             >
                                 {isLoading ? "Submitting..." : "Apply for Free Pilot"}
                             </button>

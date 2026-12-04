@@ -12,7 +12,7 @@
   margin-inline: auto;
   padding: 2rem;
   border: 1px solid var(--color-line, #e5e7eb);
-  border-radius: 24px;
+  border-radius: 4px;
   background: var(--color-surface, #fff);
   box-shadow: 0 16px 50px rgb(15 23 42 / 10%);
 }
@@ -24,15 +24,15 @@
   height: 96px;
   place-items: center;
   border-radius: 50%;
-  background: #e0e7ff;
-  color: #4338ca;
+  background: rgba(201, 162, 39, 0.12);
+  color: #c9a227;
   font-size: 1.25rem;
   font-weight: 700;
 }
 
 .dark .voice-agent__avatar {
-  background: rgb(99 102 241 / 20%);
-  color: #a5b4fc;
+  background: rgba(201, 162, 39, 0.14);
+  color: #d4af37;
 }
 
 .voice-agent__avatar--active {
@@ -45,7 +45,7 @@
 
 .voice-agent__eyebrow {
   margin: 0;
-  color: #6366f1;
+  color: var(--color-accent, #c9a227);
   font-size: 0.8rem;
   font-weight: 700;
   letter-spacing: 0.08em;
@@ -65,7 +65,7 @@
 .voice-agent__transcript {
   margin-bottom: 1rem;
   padding: 0.75rem;
-  border-radius: 10px;
+  border-radius: 3px;
   background: var(--color-surface-alt, #f8fafc);
 }
 
@@ -87,7 +87,8 @@
 }
 
 .voice-agent__start {
-  background: #4f46e5;
+  background: var(--color-accent, #c9a227);
+  color: #0a0908;
 }
 
 .voice-agent__end {
@@ -96,7 +97,7 @@
 
 @keyframes pulse {
   50% {
-    box-shadow: 0 0 0 12px rgb(99 102 241 / 12%);
+    box-shadow: 0 0 0 12px rgb(201 162 39 / 12%);
     transform: scale(1.04);
   }
 }

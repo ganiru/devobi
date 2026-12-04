@@ -27,8 +27,18 @@ export default {
             maxWidth: {
                 page: '1120px',
             },
+            // Deliberately tight corners. The black/gold identity is editorial,
+            // so panels sit near-square; pills (rounded-full) stay fully round
+            // on purpose so CTAs read as buttons, not cards.
             borderRadius: {
-                xl: '18px',
+                none: '0px',
+                sm: '2px',
+                DEFAULT: '2px',
+                md: '3px',
+                lg: '4px',
+                xl: '5px',
+                '2xl': '6px',
+                '3xl': '8px',
             },
         },
     },

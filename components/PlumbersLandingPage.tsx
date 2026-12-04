@@ -27,7 +27,7 @@ const CheckIcon = () => (
 );
 
 const Eyebrow = ({ children, dark }: { children: React.ReactNode; dark?: boolean }) => (
-  <span className={`inline-flex items-center gap-2 text-[0.76rem] font-semibold tracking-[0.14em] uppercase rounded-[5px] px-[14px] py-[7px] ${dark ? 'text-[#B7B1A4] border border-[#3A352B] bg-transparent' : 'text-muted border border-line bg-white dark:bg-gray-800'}`}>
+  <span className={`inline-flex items-center gap-2 text-[0.76rem] font-semibold tracking-[0.14em] uppercase rounded-[2px] px-[14px] py-[7px] ${dark ? 'text-[#B7B1A4] border border-[#3A352B] bg-transparent' : 'text-muted border border-line bg-surface'}`}>
     <span className="w-[7px] h-[7px] rounded-full bg-accent" />
     {children}
   </span>
@@ -53,11 +53,11 @@ const PlumbersLandingPage: React.FC = () => {
           <div className="flex gap-[14px] justify-center mb-[14px]">
             <button
               onClick={() => setIsVoiceOpen(true)}
-              className="cursor-pointer inline-flex items-center gap-2 font-semibold text-[0.95rem] no-underline rounded-[5px] px-[26px] py-[13px] bg-ink dark:bg-gray-800 text-white hover:bg-accent transition-colors"
+              className="cursor-pointer inline-flex items-center gap-2 font-semibold text-[0.95rem] no-underline rounded-[2px] px-[26px] py-[13px] bg-accent text-black hover:bg-gold-light transition-colors"
             >
               Talk to Aura Right Now →
             </button>
-            <a href={CALENDLY_LINK} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 font-semibold text-[0.95rem] no-underline rounded-[5px] px-[26px] py-[13px] border border-line text-ink hover:border-ink transition-colors">
+            <a href={CALENDLY_LINK} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 font-semibold text-[0.95rem] no-underline rounded-[2px] px-[26px] py-[13px] border border-line text-ink hover:border-ink transition-colors">
               Book a Strategy Call
             </a>
           </div>
@@ -77,7 +77,7 @@ const PlumbersLandingPage: React.FC = () => {
       </section>
 
       {/* STATS */}
-      <section className="py-[56px] border-t border-line border-b bg-white dark:bg-gray-800">
+      <section className="py-[56px] border-t border-line border-b bg-surface">
         <div className="wrap grid grid-cols-1 sm:grid-cols-3 gap-10">
           <div className="text-center max-sm:pb-7 max-sm:border-b border-line sm:border-r sm:pr-10 last:border-r-0">
             <div className="text-[clamp(2rem,3.4vw,2.7rem)] font-extrabold tracking-[-0.03em]">
@@ -132,8 +132,8 @@ const PlumbersLandingPage: React.FC = () => {
             </p>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5 max-w-[820px] mx-auto">
-            <div className="bg-white dark:bg-gray-800 border border-line rounded-[5px] p-[30px]">
-              <div className="w-[44px] h-[44px] rounded-[5px] bg-accent-soft text-accent flex items-center justify-center mb-[18px]">
+            <div className="bg-surface border border-line rounded-[2px] p-[30px]">
+              <div className="w-[44px] h-[44px] rounded-[2px] bg-accent-soft text-accent flex items-center justify-center mb-[18px]">
                 <PhoneIcon />
               </div>
               <h3 className="text-ink text-[1.15rem] font-extrabold tracking-[-0.02em] mb-[10px]">Aura answers the phone</h3>
@@ -142,8 +142,8 @@ const PlumbersLandingPage: React.FC = () => {
                 mid-job — qualifies the emergency, and books it on your calendar.
               </p>
             </div>
-            <div className="bg-white dark:bg-gray-800 border border-line rounded-[5px] p-[30px]">
-              <div className="w-[44px] h-[44px] rounded-[5px] bg-accent-soft text-accent flex items-center justify-center mb-[18px]">
+            <div className="bg-surface border border-line rounded-[2px] p-[30px]">
+              <div className="w-[44px] h-[44px] rounded-[2px] bg-accent-soft text-accent flex items-center justify-center mb-[18px]">
                 <RecoveryIcon />
               </div>
               <h3 className="text-ink text-[1.15rem] font-extrabold tracking-[-0.02em] mb-[10px]">Nobody falls through</h3>
@@ -187,7 +187,7 @@ const PlumbersLandingPage: React.FC = () => {
 
           {/* Loom Video Embed Container */}
           <div className="max-w-[680px] mx-auto">
-            <div className="w-full rounded-[5px] overflow-hidden border border-line bg-black/5 dark:bg-black/20 shadow-[0_24px_60px_-24px_rgba(23,20,15,0.18)]" style={{ position: 'relative', paddingBottom: '64.86486486486486%', height: 0 }}>
+            <div className="w-full rounded-[2px] overflow-hidden border border-line bg-black/5 dark:bg-black/20 shadow-[0_24px_60px_-24px_rgba(23,20,15,0.18)]" style={{ position: 'relative', paddingBottom: '64.86486486486486%', height: 0 }}>
               <iframe
                 src={LOOM_LINK}
                 frameBorder="0"
@@ -204,7 +204,7 @@ const PlumbersLandingPage: React.FC = () => {
       {/* CTA — dark card with embedded pilot contact form */}
       <section id="pilot" className="py-0 pb-[88px]">
         <div className="wrap">
-          <div className="bg-dark text-[#F5F2E9] rounded-[5px] p-16 max-lg:p-[44px_28px] grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-14 items-center">
+          <div className="bg-surface border border-line text-[#F5F2E9] rounded-[2px] p-16 max-lg:p-[44px_28px] grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-14 items-center">
             <div>
               <Eyebrow dark>Limited Pilot Spots — DFW Plumbers</Eyebrow>
               <h2 className="text-[clamp(1.9rem,3.6vw,2.6rem)] font-extrabold tracking-[-0.03em] leading-[1.12] text-white mt-[18px] mb-[14px]">
@@ -221,11 +221,11 @@ const PlumbersLandingPage: React.FC = () => {
               <div className="flex gap-[14px] flex-wrap">
                 <button
                   onClick={() => setIsVoiceOpen(true)}
-                  className="cursor-pointer inline-flex items-center gap-2 font-semibold text-[0.95rem] no-underline rounded-[5px] px-[26px] py-[13px] bg-accent text-white hover:bg-accent-dark transition-colors"
+                  className="cursor-pointer inline-flex items-center gap-2 font-semibold text-[0.95rem] no-underline rounded-[2px] px-[26px] py-[13px] bg-accent text-black hover:bg-gold-light transition-colors"
                 >
                   Talk to Aura Right Now →
                 </button>
-                <a href={CALENDLY_LINK} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 font-semibold text-[0.95rem] no-underline rounded-[5px] px-[26px] py-[13px] border border-[#3A352B] text-white hover:border-white transition-colors">
+                <a href={CALENDLY_LINK} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 font-semibold text-[0.95rem] no-underline rounded-[2px] px-[26px] py-[13px] border border-[#3A352B] text-white hover:border-white transition-colors">
                   Book a Strategy Call
                 </a>
               </div>

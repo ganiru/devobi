@@ -12,7 +12,7 @@ const DEFAULT_META: SeoMeta = {
   path: '/',
   title: 'Devobi — AI Lead Reactivation for Home Services',
   description:
-    'Devobi reactivates dormant leads for roofers, HVAC pros, and solar installers — turning old CRM contacts into booked estimates automatically.',
+    'Devobi reactivates dormant leads for roofers, HVAC pros, solar installers, and plumbers — turning old CRM contacts into booked estimates automatically.',
 };
 
 function escapeAttr(value: string): string {

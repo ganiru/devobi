@@ -53,7 +53,7 @@ const PlumberPilotForm: React.FC<{ sourceUrl: string }> = ({ sourceUrl }) => {
   };
 
   return (
-    <div className="bg-[#221E17] border border-[#373226] rounded-[5px] p-8 md:p-9 text-left">
+    <div className="bg-[#221E17] border border-[#373226] rounded-[2px] p-8 md:p-9 text-left">
       {submitted ? (
         <div className="text-center py-12">
           <h3 className="text-2xl font-bold text-accent mb-4">We've received your submission!</h3>
@@ -73,7 +73,7 @@ const PlumberPilotForm: React.FC<{ sourceUrl: string }> = ({ sourceUrl }) => {
                 name="name"
                 required
                 placeholder="John Doe"
-                className="w-full px-5 py-[13px] text-[0.95rem] bg-white/80 dark:bg-black/20 border border-gray-200 dark:border-[#373226] text-ink placeholder:text-muted/50 outline-none focus:ring-2 focus:ring-accent transition-all rounded-[5px]"
+                className="w-full px-5 py-[13px] text-[0.95rem] bg-black/30 border border-line text-ink placeholder:text-muted/50 outline-none focus:ring-2 focus:ring-accent transition-all rounded-[2px]"
               />
             </div>
             <div className="space-y-2">
@@ -84,13 +84,13 @@ const PlumberPilotForm: React.FC<{ sourceUrl: string }> = ({ sourceUrl }) => {
                 name="email"
                 required
                 placeholder="john@abcplumbing.com"
-                className="w-full px-5 py-[13px] text-[0.95rem] bg-white/80 dark:bg-black/20 border border-gray-200 dark:border-[#373226] text-ink placeholder:text-muted/50 outline-none focus:ring-2 focus:ring-accent transition-all rounded-[5px]"
+                className="w-full px-5 py-[13px] text-[0.95rem] bg-black/30 border border-line text-ink placeholder:text-muted/50 outline-none focus:ring-2 focus:ring-accent transition-all rounded-[2px]"
               />
             </div>
             <button
               type="submit"
               disabled={isLoading}
-              className="md:col-span-2 cursor-pointer font-semibold text-[0.95rem] no-underline rounded-[5px] px-[26px] py-[13px] bg-accent text-white hover:bg-accent-dark disabled:bg-gray-600 disabled:cursor-not-allowed transition-colors w-full"
+              className="md:col-span-2 cursor-pointer font-semibold text-[0.95rem] no-underline rounded-[2px] px-[26px] py-[13px] bg-accent text-black hover:bg-gold-light disabled:bg-surface-alt disabled:text-muted disabled:cursor-not-allowed transition-colors w-full"
             >
               {isLoading ? 'Submitting...' : 'Request Free 14-Day Pilot'}
             </button>

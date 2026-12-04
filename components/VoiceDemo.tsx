@@ -150,7 +150,7 @@ const VoiceDemo: React.FC = () => {
               id="assistant-select"
               value={selectedAgent.key}
               onChange={(e) => setPickedKey(e.target.value)}
-              className="max-w-[320px] w-full bg-white dark:bg-gray-800 border border-line rounded-md px-4 py-3 text-[0.95rem] text-ink cursor-pointer focus:outline-none focus:ring-2 focus:ring-accent/50"
+              className="max-w-[320px] w-full bg-surface border border-line rounded-md px-4 py-3 text-[0.95rem] text-ink cursor-pointer focus:outline-none focus:ring-2 focus:ring-accent/50"
             >
               {VOICE_AGENTS.map((agent) => (
                 <option key={agent.key} value={agent.key}>
@@ -164,7 +164,7 @@ const VoiceDemo: React.FC = () => {
         <div className="flex justify-center">
           <Suspense
             fallback={
-              <div className="bg-white dark:bg-gray-800 border border-line rounded-md p-8 text-center text-muted">
+              <div className="bg-surface border border-line rounded-md p-8 text-center text-muted">
                 Loading voice agent…
               </div>
             }
@@ -192,7 +192,7 @@ const VoiceDemo: React.FC = () => {
 
         {/* Phone version interest section */}
         <section id="phone-version" className="mt-16 max-w-[520px] mx-auto">
-          <div className="bg-white dark:bg-gray-800 border border-line rounded-2xl p-8 lg:p-10">
+          <div className="bg-surface border border-line rounded-2xl p-8 lg:p-10">
             {submitted ? (
               <div className="text-center py-10">
                 <h3 className="text-2xl font-extrabold tracking-[-0.02em] text-ink mb-3">
@@ -229,7 +229,7 @@ const VoiceDemo: React.FC = () => {
                         name="name"
                         required
                         placeholder="Your name"
-                        className="w-full bg-cream dark:bg-gray-900 border border-line rounded-md px-4 py-3 text-[0.95rem] text-ink placeholder:text-muted/50 outline-none focus:ring-2 focus:ring-accent/50"
+                        className="w-full bg-surface-alt border border-line rounded-md px-4 py-3 text-[0.95rem] text-ink placeholder:text-muted/50 outline-none focus:ring-2 focus:ring-accent/50"
                       />
                     </div>
                     <div className="space-y-2">
@@ -239,7 +239,7 @@ const VoiceDemo: React.FC = () => {
                         name="email"
                         required
                         placeholder="Your email"
-                        className="w-full bg-cream dark:bg-gray-900 border border-line rounded-md px-4 py-3 text-[0.95rem] text-ink placeholder:text-muted/50 outline-none focus:ring-2 focus:ring-accent/50"
+                        className="w-full bg-surface-alt border border-line rounded-md px-4 py-3 text-[0.95rem] text-ink placeholder:text-muted/50 outline-none focus:ring-2 focus:ring-accent/50"
                       />
                     </div>
                   </div>
@@ -250,7 +250,7 @@ const VoiceDemo: React.FC = () => {
                       required
                       value={businessType}
                       onChange={(e) => setBusinessType(e.target.value)}
-                      className="w-full bg-cream dark:bg-gray-900 border border-line rounded-md px-4 py-3 text-[0.95rem] text-ink cursor-pointer outline-none focus:ring-2 focus:ring-accent/50"
+                      className="w-full bg-surface-alt border border-line rounded-md px-4 py-3 text-[0.95rem] text-ink cursor-pointer outline-none focus:ring-2 focus:ring-accent/50"
                     >
                       <option value="" disabled>Select your business type</option>
                       <option value="plumber">Plumber</option>
@@ -270,14 +270,14 @@ const VoiceDemo: React.FC = () => {
                         value={otherBusinessType}
                         onChange={(e) => setOtherBusinessType(e.target.value)}
                         placeholder="e.g. Lawn care, HVAC, Roofing…"
-                        className="w-full bg-cream dark:bg-gray-900 border border-line rounded-md px-4 py-3 text-[0.95rem] text-ink placeholder:text-muted/50 outline-none focus:ring-2 focus:ring-accent/50"
+                        className="w-full bg-surface-alt border border-line rounded-md px-4 py-3 text-[0.95rem] text-ink placeholder:text-muted/50 outline-none focus:ring-2 focus:ring-accent/50"
                       />
                     </div>
                   )}
                   <button
                     type="submit"
                     disabled={isLoading}
-                    className="w-full cursor-pointer font-semibold text-[0.95rem] no-underline rounded-md px-[26px] py-[13px] bg-accent text-white hover:bg-accent-dark disabled:bg-gray-600 disabled:cursor-not-allowed transition-colors"
+                    className="w-full cursor-pointer font-semibold text-[0.95rem] no-underline rounded-md px-[26px] py-[13px] bg-accent text-black hover:bg-gold-light disabled:bg-surface-alt disabled:text-muted disabled:cursor-not-allowed transition-colors"
                   >
                     {isLoading ? 'Submitting…' : 'Request a Free 14-day pilot'}
                   </button>

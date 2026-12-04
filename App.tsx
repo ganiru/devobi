@@ -66,7 +66,7 @@ export const AppRoutes = () => {
     <div className="min-h-screen flex flex-col selection:bg-accent selection:text-black bg-cream text-ink">
       <a
         href="#main-content"
-        className="sr-only focus:not-sr-only focus:absolute focus:top-3 focus:left-3 focus:z-[100] focus:rounded-full focus:bg-ink focus:px-5 focus:py-3 focus:text-sm focus:font-semibold focus:text-white no-underline"
+        className="sr-only focus:not-sr-only focus:absolute focus:top-3 focus:left-3 focus:z-[100] focus:rounded-full focus:bg-accent focus:px-5 focus:py-3 focus:text-sm focus:font-semibold focus:text-black no-underline"
       >
         Skip to main content
       </a>

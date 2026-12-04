@@ -116,7 +116,7 @@ const LandingPage: React.FC = () => {
               Your CRM is a goldmine of $15K jobs you already paid to acquire. We turn them into estimates while you sleep. No chasing. No new ad spend.
             </p>
             <div className="flex gap-[14px] flex-wrap mb-[14px]">
-              <a href="#pilot" className="inline-flex items-center gap-2 font-semibold text-[0.95rem] no-underline rounded-full px-[26px] py-[13px] bg-accent text-black hover:bg-accent-dark hover:text-white transition-colors">
+              <a href="#pilot" className="inline-flex items-center gap-2 font-semibold text-[0.95rem] no-underline rounded-full px-[26px] py-[13px] bg-accent text-black hover:bg-gold-light transition-colors">
                 Start Free 14-Day Pilot →
               </a>
               <a href="#how" className="inline-flex items-center gap-2 font-semibold text-[0.95rem] no-underline rounded-full px-[26px] py-[13px] border border-line text-ink hover:border-ink transition-colors">
@@ -146,7 +146,7 @@ const LandingPage: React.FC = () => {
             </div>
           </div>
 
-          <div className="bg-surface border border-line rounded-[22px] shadow-[0_24px_60px_-24px_rgba(0,0,0,0.6)] p-[22px] flex flex-col gap-[14px]">
+          <div className="bg-surface border border-line rounded-[5px] shadow-[0_24px_60px_-24px_rgba(0,0,0,0.6)] p-[22px] flex flex-col gap-[14px]">
             <div className="flex items-center justify-between pb-[14px] border-b border-line">
               <span className="font-bold text-[0.9rem]">Reactivation Engine</span>
               <span className="inline-flex items-center gap-[7px] text-[0.75rem] font-semibold text-emerald-400 bg-emerald-500/10 rounded-full px-[11px] py-[5px]">
@@ -154,16 +154,16 @@ const LandingPage: React.FC = () => {
                 Live
               </span>
             </div>
-            <div className="max-w-[88%] p-[13px_16px] rounded-[16px] text-[0.92rem] leading-relaxed bg-surface-alt rounded-bl-[5px] self-start">
+            <div className="max-w-[88%] p-[13px_16px] rounded-[4px] text-[0.92rem] leading-relaxed bg-surface-alt rounded-bl-[2px] self-start">
               Hey Mark — last March you got a quote from us for a full roof replacement. Still on your radar? We've got install slots opening this month.
             </div>
             <span className="self-end text-[0.7rem] font-bold tracking-[0.08em] text-accent bg-accent-soft rounded-full px-[11px] py-[4px] uppercase">
               Intent · Interested
             </span>
-            <div className="max-w-[88%] p-[13px_16px] rounded-[16px] text-[0.92rem] leading-relaxed bg-accent text-black rounded-br-[5px] self-end">
+            <div className="max-w-[88%] p-[13px_16px] rounded-[4px] text-[0.92rem] leading-relaxed bg-accent text-black rounded-br-[2px] self-end">
               Yeah, actually. Can someone come take a look this week?
             </div>
-            <div className="flex gap-3 items-center bg-accent-soft border border-accent/25 rounded-[14px] p-[14px_16px] text-[0.9rem] font-semibold">
+            <div className="flex gap-3 items-center bg-accent-soft border border-accent/25 rounded-[3px] p-[14px_16px] text-[0.9rem] font-semibold">
               <svg className="w-5 h-5 text-accent flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M20 6 9 17l-5-5" /></svg>
               <div>
                 Estimate booked — Tue 10:00 AM
@@ -209,7 +209,7 @@ const LandingPage: React.FC = () => {
               Two minutes, start to finish — from a dormant CRM list to a booked estimate on the calendar.
             </p>
           </div>
-          <div className="rounded-[22px] overflow-hidden border border-accent/30 shadow-[0_24px_60px_-24px_rgba(0,0,0,0.6)] bg-surface" style={{ position: 'relative', paddingBottom: '56.25%', height: 0 }}>
+          <div className="rounded-[5px] overflow-hidden border border-accent/30 shadow-[0_24px_60px_-24px_rgba(0,0,0,0.6)] bg-surface" style={{ position: 'relative', paddingBottom: '56.25%', height: 0 }}>
             <iframe
               src="https://www.loom.com/embed/e6bdb44275ff47359460c5517f4acba1"
               frameBorder="0"
@@ -236,29 +236,29 @@ const LandingPage: React.FC = () => {
             </p>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
-            <div className="bg-surface border border-line rounded-[18px] p-[30px] hover:-translate-y-[3px] hover:shadow-[0_16px_40px_-20px_rgba(0,0,0,0.5)] transition-all">
-              <div className="w-[44px] h-[44px] rounded-[12px] bg-accent-soft text-accent flex items-center justify-center mb-[18px]">
+            <div className="bg-surface border border-line rounded-[4px] p-[30px] hover:-translate-y-[3px] hover:shadow-[0_16px_40px_-20px_rgba(0,0,0,0.5)] transition-all">
+              <div className="w-[44px] h-[44px] rounded-[3px] bg-accent-soft text-accent flex items-center justify-center mb-[18px]">
                 <RoofingIcon />
               </div>
               <h3 className="text-ink text-[1.15rem] font-extrabold tracking-[-0.02em] mb-[10px]">Roofers</h3>
               <p className="text-[0.93rem] text-muted leading-relaxed">Homeowners collect quotes in spring and sign after storm season. Automated follow-up makes sure the last touch is yours — and that $10K+ replacement lands on your schedule.</p>
             </div>
-            <div className="bg-surface border border-line rounded-[18px] p-[30px] hover:-translate-y-[3px] hover:shadow-[0_16px_40px_-20px_rgba(0,0,0,0.5)] transition-all">
-              <div className="w-[44px] h-[44px] rounded-[12px] bg-accent-soft text-accent flex items-center justify-center mb-[18px]">
+            <div className="bg-surface border border-line rounded-[4px] p-[30px] hover:-translate-y-[3px] hover:shadow-[0_16px_40px_-20px_rgba(0,0,0,0.5)] transition-all">
+              <div className="w-[44px] h-[44px] rounded-[3px] bg-accent-soft text-accent flex items-center justify-center mb-[18px]">
                 <HVACKIcon />
               </div>
               <h3 className="text-ink text-[1.15rem] font-extrabold tracking-[-0.02em] mb-[10px]">HVAC Pros</h3>
               <p className="text-[0.93rem] text-muted leading-relaxed">That system-replacement quote from last year is a ticking clock. When the unit finally dies, the homeowner calls whoever followed up most recently. Make it you.</p>
             </div>
-            <div className="bg-surface border border-line rounded-[18px] p-[30px] hover:-translate-y-[3px] hover:shadow-[0_16px_40px_-20px_rgba(0,0,0,0.5)] transition-all">
-              <div className="w-[44px] h-[44px] rounded-[12px] bg-accent-soft text-accent flex items-center justify-center mb-[18px]">
+            <div className="bg-surface border border-line rounded-[4px] p-[30px] hover:-translate-y-[3px] hover:shadow-[0_16px_40px_-20px_rgba(0,0,0,0.5)] transition-all">
+              <div className="w-[44px] h-[44px] rounded-[3px] bg-accent-soft text-accent flex items-center justify-center mb-[18px]">
                 <SolarIcon />
               </div>
               <h3 className="text-ink text-[1.15rem] font-extrabold tracking-[-0.02em] mb-[10px]">Solar Installers</h3>
               <p className="text-[0.93rem] text-muted leading-relaxed">Solar buyers take 6–12 months to decide. Steady, personalized follow-up keeps your quote alive until they're ready to sign — instead of going cold.</p>
             </div>
-            <div className="bg-surface border border-line rounded-[18px] p-[30px] hover:-translate-y-[3px] hover:shadow-[0_16px_40px_-20px_rgba(0,0,0,0.5)] transition-all">
-              <div className="w-[44px] h-[44px] rounded-[12px] bg-accent-soft text-accent flex items-center justify-center mb-[18px]">
+            <div className="bg-surface border border-line rounded-[4px] p-[30px] hover:-translate-y-[3px] hover:shadow-[0_16px_40px_-20px_rgba(0,0,0,0.5)] transition-all">
+              <div className="w-[44px] h-[44px] rounded-[3px] bg-accent-soft text-accent flex items-center justify-center mb-[18px]">
                 <PlumberIcon />
               </div>
               <h3 className="text-ink text-[1.15rem] font-extrabold tracking-[-0.02em] mb-[10px]">Plumbers</h3>
@@ -306,7 +306,7 @@ const LandingPage: React.FC = () => {
 
       <section className="py-0">
         <div className="wrap">
-          <div className="bg-surface border border-accent/25 rounded-[28px] p-12 max-lg:p-[36px_28px] grid grid-cols-1 lg:grid-cols-[1fr_auto] gap-8 items-center">
+          <div className="bg-surface border border-accent/25 rounded-[6px] p-12 max-lg:p-[36px_28px] grid grid-cols-1 lg:grid-cols-[1fr_auto] gap-8 items-center">
             <div>
               <Eyebrow>Add-on · Aura</Eyebrow>
               <h2 className="text-ink text-[clamp(1.5rem,2.8vw,2rem)] font-extrabold tracking-[-0.03em] leading-[1.15] mt-[16px] mb-[10px]">
@@ -316,7 +316,7 @@ const LandingPage: React.FC = () => {
                 Aura is our 24/7 AI phone agent, available as an add-on for reactivation customers. It answers every call, qualifies the emergency, and books it straight onto your calendar — nights, weekends, mid-job.
               </p>
             </div>
-            <a href="/voice" className="inline-flex items-center gap-2 font-semibold text-[0.95rem] no-underline rounded-full px-[26px] py-[13px] bg-accent text-black hover:bg-accent-dark hover:text-white transition-colors whitespace-nowrap">
+            <a href="/voice" className="inline-flex items-center gap-2 font-semibold text-[0.95rem] no-underline rounded-full px-[26px] py-[13px] bg-accent text-black hover:bg-gold-light transition-colors whitespace-nowrap">
               See Aura →
             </a>
           </div>
@@ -325,7 +325,7 @@ const LandingPage: React.FC = () => {
 
       {/*<section className="py-0">
         <div className="wrap">
-          <div className="bg-dark text-[#F5F2E9] rounded-[28px] p-16 max-lg:p-[44px_28px] grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+          <div className="bg-dark text-[#F5F2E9] rounded-[6px] p-16 max-lg:p-[44px_28px] grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
             <div>
               <Eyebrow dark>Speed-to-Lead</Eyebrow>
               <h2 className="text-[clamp(1.9rem,3.6vw,2.6rem)] font-extrabold tracking-[-0.03em] leading-[1.12] text-white mt-[18px] mb-[14px]">
@@ -336,19 +336,19 @@ const LandingPage: React.FC = () => {
               </p>
             </div>
             <div className="flex flex-col gap-3">
-              <div className="flex justify-between items-center bg-[#221E17] border border-[#373226] rounded-[14px] px-5 py-[15px] text-[0.92rem] font-semibold">
+              <div className="flex justify-between items-center bg-[#221E17] border border-[#373226] rounded-[3px] px-5 py-[15px] text-[0.92rem] font-semibold">
                 <span>Google Local Services</span>
                 <span className="text-[0.78rem] text-[#8FBF9A] font-bold">SMS sent · 11s</span>
               </div>
-              <div className="flex justify-between items-center bg-[#221E17] border border-[#373226] rounded-[14px] px-5 py-[15px] text-[0.92rem] font-semibold">
+              <div className="flex justify-between items-center bg-[#221E17] border border-[#373226] rounded-[3px] px-5 py-[15px] text-[0.92rem] font-semibold">
                 <span>Angi</span>
                 <span className="text-[0.78rem] text-[#8FBF9A] font-bold">Qualified · 38s</span>
               </div>
-              <div className="flex justify-between items-center bg-[#221E17] border border-[#373226] rounded-[14px] px-5 py-[15px] text-[0.92rem] font-semibold">
+              <div className="flex justify-between items-center bg-[#221E17] border border-[#373226] rounded-[3px] px-5 py-[15px] text-[0.92rem] font-semibold">
                 <span>Thumbtack</span>
                 <span className="text-[0.78rem] text-[#8FBF9A] font-bold">SMS sent · 9s</span>
               </div>
-              <div className="flex justify-between items-center bg-[#221E17] border border-[#373226] rounded-[14px] px-5 py-[15px] text-[0.92rem] font-semibold">
+              <div className="flex justify-between items-center bg-[#221E17] border border-[#373226] rounded-[3px] px-5 py-[15px] text-[0.92rem] font-semibold">
                 <span>Facebook</span>
                 <span className="text-[0.78rem] text-[#8FBF9A] font-bold">Booked · 2m</span>
               </div>
@@ -375,7 +375,7 @@ const LandingPage: React.FC = () => {
 
       <section id="pilot" className="py-0">
         <div className="wrap">
-          <div className="bg-surface border border-line text-[#F5F2E9] rounded-[28px] p-16 max-lg:p-[44px_28px] grid grid-cols-1 lg:grid-cols-2 gap-14 items-center">
+          <div className="bg-surface border border-line text-[#F5F2E9] rounded-[6px] p-16 max-lg:p-[44px_28px] grid grid-cols-1 lg:grid-cols-2 gap-14 items-center">
             <div>
               <Eyebrow dark>Free 14-Day Pilot · Limited spots per market</Eyebrow>
               <h2 className="text-[clamp(1.9rem,3.6vw,2.6rem)] font-extrabold tracking-[-0.03em] leading-[1.12] text-white mt-[18px] mb-[14px]">
@@ -399,20 +399,20 @@ const LandingPage: React.FC = () => {
                 </li>
               </ul>
               <div className="mt-6 p-4 rounded-xl border border-slate-800 bg-slate-900/60">
-  <div className="text-xs font-bold uppercase tracking-wider text-emerald-400 mb-1">
-    Founding Partner Post-Pilot Rate
-  </div>
-  <div className="flex items-baseline gap-2">
-    <span className="text-2xl font-extrabold text-white">$497<span className="text-sm font-normal text-slate-400">/mo</span></span>
-    <span className="text-sm text-slate-500 line-through">$997/mo</span>
-    <span className="text-xs text-slate-400">· $0 Setup Fee</span>
-  </div>
-  <p className="text-xs text-slate-400 mt-1">
-    Only if we hit 3+ qualified responses in your 14-day pilot. Locked in for life. Cancel anytime.
-  </p>
-</div>
+                <div className="text-xs font-bold uppercase tracking-wider text-emerald-400 mb-1">
+                  Founding Partner Post-Pilot Rate
+                </div>
+                <div className="flex items-baseline gap-2">
+                  <span className="text-2xl font-extrabold text-white">$497<span className="text-sm font-normal text-slate-400">/mo</span></span>
+                  <span className="text-sm text-slate-500 line-through">$997/mo</span>
+                  <span className="text-xs text-slate-400">· $0 Setup Fee</span>
+                </div>
+                <p className="text-xs text-slate-400 mt-1">
+                  Only if we hit 3+ qualified responses in your 14-day pilot. Locked in for life. Cancel anytime.
+                </p>
+              </div>
             </div>
-            <div className="bg-[#221E17] border border-[#373226] rounded-[4px] p-9 text-center">
+            <div className="bg-[#221E17] border border-[#373226] rounded-[1px] p-9 text-center">
               <div className="text-[1.4rem] font-extrabold tracking-[-0.02em] mb-2 text-white">Ready when you are.</div>
               <p className="text-[0.88rem] text-[#B7B1A4] mb-6">Spots are limited so we can protect your market from competitors.</p>
               <form
@@ -457,7 +457,7 @@ const LandingPage: React.FC = () => {
                     Thanks! You should be receiving a meeting invite shortly.
                   </p>
                 ) : (
-                  <button type="submit" className="font-semibold text-[0.95rem] px-[26px] py-[13px] bg-accent text-white hover:bg-accent-dark transition-colors w-full">
+                  <button type="submit" className="font-semibold text-[0.95rem] px-[26px] py-[13px] bg-accent text-black hover:bg-gold-light transition-colors w-full">
                     Request Your Free 14-Day Pilot →
                   </button>
                 )}
@@ -469,7 +469,7 @@ const LandingPage: React.FC = () => {
 
       <section id="founder" className="py-24 max-lg:py-[72px]">
         <div className="wrap grid grid-cols-1 lg:grid-cols-2 gap-14 items-center">
-          <div className="rounded-[22px] overflow-hidden border border-line">
+          <div className="rounded-[5px] overflow-hidden border border-line">
             <img src="/images/devobi-brand-photo-black-wall.png" alt="Obinna Ezeilo, Founder of Devobi" className="w-full h-full object-cover" />
           </div>
           <div>
