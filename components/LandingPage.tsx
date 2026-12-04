@@ -105,7 +105,6 @@ const LandingPage: React.FC = () => {
       <section className="py-[88px] max-lg:py-[72px]">
         <div className="wrap grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
           <div>
-            <img src="/images/devobi-logo-wordmark.png" alt="Devobi" className="w-[300px] max-w-full h-auto mb-[26px]" />
             <Eyebrow>AI Lead Reactivation for Home Services</Eyebrow>
             <h1 className="text-ink text-[clamp(2.5rem,5.2vw,3.75rem)] font-extrabold tracking-[-0.03em] leading-[1.12] mt-[22px] mb-[18px]">
               Turn dead leads into <span className="text-accent">booked appointments.</span>
