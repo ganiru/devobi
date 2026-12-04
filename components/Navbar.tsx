@@ -17,8 +17,11 @@ const Navbar: React.FC = () => {
   return (
     <nav className="sticky top-0 z-50 bg-cream border-b border-line">
       <div className="max-w-page mx-auto px-6 flex items-center justify-between h-[68px]">
-        <a href="/" className="font-extrabold text-lg tracking-tight no-underline text-ink">
-          Devobi<span className="text-accent">.</span>
+        <a href="/" className="flex items-center gap-2.5 no-underline">
+          <img src="/images/devobi-emblem.png" alt="Devobi" className="h-[34px] w-auto" />
+          <span className="font-extrabold text-lg tracking-tight text-ink">
+            Devobi<span className="text-accent">.</span>
+          </span>
         </a>
         {!hideNavLinks && (
           <div className="hidden md:flex items-center gap-8 list-none">
@@ -30,6 +33,7 @@ const Navbar: React.FC = () => {
             ) : (
               <a href="#trades" className="text-muted text-sm font-medium no-underline hover:text-ink transition-colors">The Trades</a>
             )}
+            <a href="/#demo" className="text-muted text-sm font-medium no-underline hover:text-ink transition-colors">Demo</a>
             <a href="#pilot" className="text-muted text-sm font-medium no-underline hover:text-ink transition-colors">Pilot</a>
             <a href="/voicedemo" className="text-muted text-sm font-medium no-underline hover:text-ink transition-colors">Voice Demo</a>
           </div>
@@ -55,7 +59,7 @@ const Navbar: React.FC = () => {
             href="https://calendly.com/obinnae/ai-consultation"
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 font-semibold text-sm no-underline rounded-full border border-transparent px-[20px] py-[10px] bg-ink dark:bg-gray-800 text-white hover:bg-accent transition-colors"
+            className="inline-flex items-center gap-2 font-semibold text-sm no-underline rounded-full border border-transparent px-[20px] py-[10px] bg-accent text-black hover:bg-accent-dark hover:text-white transition-colors"
           >
             Book a Call
           </a>

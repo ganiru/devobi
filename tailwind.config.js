@@ -19,6 +19,10 @@ export default {
                 'accent-dark': 'var(--color-accent-dark)',
                 'accent-soft': 'var(--color-accent-soft)',
                 dark: 'var(--color-dark)',
+                surface: 'var(--color-surface)',
+                'surface-alt': 'var(--color-surface-alt)',
+                gold: '#C9A227',
+                'gold-light': '#D4AF37',
             },
             maxWidth: {
                 page: '1120px',

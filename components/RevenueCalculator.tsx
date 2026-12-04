@@ -75,7 +75,7 @@ export default function RevenueCalculator({
   return (
     <section className="py-[88px] max-lg:py-[72px]">
       <div className="wrap">
-        <div className="bg-white dark:bg-gray-800 border border-line rounded-2xl p-8 lg:p-10 relative overflow-hidden">
+        <div className="bg-surface border border-line rounded-2xl p-8 lg:p-10 relative overflow-hidden">
           <div className="relative z-10">
             <h3 className="text-[clamp(1.4rem,2.5vw,1.8rem)] font-extrabold tracking-[-0.03em] text-ink mb-6 border-b border-line pb-4">
               {title}
@@ -109,7 +109,7 @@ export default function RevenueCalculator({
                     step="100"
                     value={calcLeads}
                     onChange={(e) => setCalcLeads(Number(e.target.value))}
-                    className="w-full h-2 bg-gray-200 dark:bg-gray-700 rounded-lg appearance-none cursor-pointer accent-accent"
+                    className="w-full h-2 bg-line rounded-lg appearance-none cursor-pointer accent-accent"
                   />
                   <div className="text-right font-mono font-bold text-accent mt-1">{calcLeads.toLocaleString()}</div>
                 </div>
@@ -122,11 +122,11 @@ export default function RevenueCalculator({
                     step="1000"
                     value={calcJobValue}
                     onChange={(e) => setCalcJobValue(Number(e.target.value))}
-                    className="w-full h-2 bg-gray-200 dark:bg-gray-700 rounded-lg appearance-none cursor-pointer accent-accent"
+                    className="w-full h-2 bg-line rounded-lg appearance-none cursor-pointer accent-accent"
                   />
                   <div className="text-right font-mono font-bold text-accent mt-1">${calcJobValue.toLocaleString()}</div>
                 </div>
-                <div className="bg-cream dark:bg-gray-900 p-6 lg:p-8 rounded-xl text-center border border-line">
+                <div className="bg-surface-alt p-6 lg:p-8 rounded-xl text-center border border-line">
                   <p className="text-sm text-muted font-semibold mb-1 uppercase tracking-wide">{resultLabel}</p>
                   <p className="text-sm text-muted/60 mb-3">{resultFootnote}</p>
                   <div className="text-[clamp(2.5rem,5vw,3.75rem)] font-extrabold text-accent leading-none">

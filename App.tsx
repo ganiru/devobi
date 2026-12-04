@@ -63,7 +63,7 @@ export const AppRoutes = () => {
     return <PlumberApp />;
   }
   return (
-    <div className="min-h-screen flex flex-col selection:bg-emerald-500 selection:text-black bg-cream text-ink">
+    <div className="min-h-screen flex flex-col selection:bg-accent selection:text-black bg-cream text-ink">
       <a
         href="#main-content"
         className="sr-only focus:not-sr-only focus:absolute focus:top-3 focus:left-3 focus:z-[100] focus:rounded-full focus:bg-ink focus:px-5 focus:py-3 focus:text-sm focus:font-semibold focus:text-white no-underline"
@@ -100,6 +100,7 @@ export const AppRoutes = () => {
         <div className="max-w-[1120px] mx-auto flex justify-between gap-4 flex-wrap">
           <span>&copy; {new Date().getFullYear()} Devobi LLC · AI Lead Reactivation for Home Services</span>
           <nav aria-label="Footer" className="flex gap-4 flex-wrap items-center">
+            <a href="/#demo" className="text-muted no-underline hover:text-ink transition-colors">Demo</a>
             <Link to="/plumbers" className="text-muted no-underline hover:text-ink transition-colors">For Plumbers</Link>
             <Link to="/voice" className="text-muted no-underline hover:text-ink transition-colors">Voice AI</Link>
             <Link to="/voicedemo" className="text-muted no-underline hover:text-ink transition-colors">Voice Demo</Link>
