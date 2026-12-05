@@ -57,13 +57,13 @@ const VOICE_AGENT_ROUTES: SeoMeta[] = VOICE_AGENTS.map((agent) => ({
 export const SEO_ROUTES: SeoMeta[] = [
   {
     path: '/',
-    title: 'Devobi — AI Lead Reactivation for Roofers, HVAC, Solar & Plumbing',
+    title: 'Devobi — We Wake Up the Leads You Already Paid For',
     description:
-      'Turn dead leads into booked appointments. Devobi wakes up the leads you already paid for — our AI writes personalized follow-ups to old quotes and dormant inquiries and books estimates onto your calendar. No new ad spend.',
+      'We wake up the leads you already paid for — AI lead reactivation and AI voice agents for home-service contractors in roofing, HVAC, and solar.',
     image: '/images/og-default.png',
     priority: 1.0,
     changefreq: 'weekly',
-    lastmod: '2026-12-04',
+    lastmod: '2026-12-05',
   },
   {
     path: '/plumbers',

@@ -10,9 +10,9 @@ import { absoluteUrl, getSeoForPath, isNoindexPath, SITE_URL, type SeoMeta } fro
 
 const DEFAULT_META: SeoMeta = {
   path: '/',
-  title: 'Devobi — AI Lead Reactivation for Home Services',
+  title: 'Devobi — We Wake Up the Leads You Already Paid For',
   description:
-    'Devobi reactivates dormant leads for roofers, HVAC pros, solar installers, and plumbers — turning old CRM contacts into booked estimates automatically.',
+    'We wake up the leads you already paid for — AI lead reactivation and AI voice agents for home-service contractors in roofing, HVAC, and solar.',
 };
 
 function escapeAttr(value: string): string {
@@ -70,7 +70,7 @@ export function renderHead({ pathname, graph }: RenderHeadOptions): string {
   tags.push(`<meta property="og:image" content="${escapeAttr(image)}">`);
   tags.push(`<meta property="og:image:width" content="1200">`);
   tags.push(`<meta property="og:image:height" content="630">`);
-  tags.push(`<meta property="og:image:alt" content="Devobi — AI lead reactivation for home services">`);
+  tags.push(`<meta property="og:image:alt" content="Devobi — We wake up the leads you already paid for">`);
 
   // Twitter
   tags.push(`<meta name="twitter:card" content="summary_large_image">`);
