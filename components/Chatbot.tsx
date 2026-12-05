@@ -266,9 +266,9 @@ const Chatbot: React.FC = () => {
           ol: ({ ...props }) => <ol className="list-decimal ml-5 mb-3 space-y-1" {...props} />,
           li: ({ ...props }) => <li className="mb-1" {...props} />,
           p: ({ ...props }) => <p className="mb-3 last:mb-0" {...props} />,
-          a: ({ ...props }) => <a className="text-accent hover:text-accent-dark underline font-medium" target="_blank" rel="noopener noreferrer" {...props} />,
+          a: ({ ...props }) => <a className="text-accent-ink hover:text-accent-dark underline font-medium" target="_blank" rel="noopener noreferrer" {...props} />,
           strong: ({ ...props }) => <strong className="font-bold text-ink" {...props} />,
-          code: ({ ...props }) => <code className="bg-line/50 px-1 rounded text-accent font-mono text-xs" {...props} />,
+          code: ({ ...props }) => <code className="bg-line/50 px-1 rounded text-accent-ink font-mono text-xs" {...props} />,
           blockquote: ({ ...props }) => <blockquote className="border-l-2 border-accent pl-3 italic text-muted my-2" {...props} />,
         }}
       >
@@ -282,14 +282,14 @@ const Chatbot: React.FC = () => {
       {/* Chat Button */}
       <button 
         onClick={() => setIsOpen(!isOpen)}
-        className={`w-14 h-14 rounded-full flex items-center justify-center shadow-xl transition-all duration-300 active:scale-90 ${isOpen ? 'bg-accent rotate-90' : 'bg-accent hover:bg-accent-dark'}`}
+        className={`w-14 h-14 rounded-full flex items-center justify-center shadow-xl transition-all duration-300 active:scale-90 ${isOpen ? 'bg-accent rotate-90' : 'bg-accent hover:bg-gold-light'}`}
       >
         {isOpen ? (
-          <svg className="w-6 h-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <svg className="w-6 h-6 text-black" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
           </svg>
         ) : (
-          <svg className="w-6 h-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <svg className="w-6 h-6 text-black" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z" />
           </svg>
         )}
@@ -297,13 +297,13 @@ const Chatbot: React.FC = () => {
 
       {/* Chat Window */}
       {isOpen && (
-        <div className="absolute bottom-20 right-0 w-[350px] md:w-[400px] h-[550px] bg-white dark:bg-gray-900 border border-line rounded-xl shadow-2xl flex flex-col overflow-hidden">
+        <div className="absolute bottom-20 right-0 w-[350px] md:w-[400px] h-[550px] bg-surface border border-line rounded-xl shadow-2xl flex flex-col overflow-hidden">
           {/* Header */}
           <div className="bg-accent p-4 flex items-center justify-between shrink-0">
             <div className="flex items-center gap-3">
-              <div className="w-3 h-3 rounded-full bg-white/70"></div>
+              <div className="w-3 h-3 rounded-full bg-black/40"></div>
               <div>
-                <div className="font-bold text-white text-sm">
+                <div className="font-bold text-black text-sm">
                   Devobi Concierge
                 </div>
               </div>
@@ -336,8 +336,8 @@ const Chatbot: React.FC = () => {
                 <div 
                   className={`max-w-[85%] p-3 rounded-2xl text-sm leading-relaxed ${
                     msg.role === 'user' 
-                      ? 'bg-accent text-white rounded-br-none shadow-lg' 
-                      : 'bg-gray-100 dark:bg-gray-800 text-ink border border-line rounded-bl-none'
+                      ? 'bg-accent text-black rounded-br-none shadow-lg' 
+                      : 'bg-surface-alt text-ink border border-line rounded-bl-none'
                   }`}
                 >
                   {renderMessageContent(msg)}
@@ -346,7 +346,7 @@ const Chatbot: React.FC = () => {
             ))}
             {isLoading && (
               <div className="flex justify-start">
-                <div className="bg-gray-100 dark:bg-gray-800 p-4 rounded-2xl rounded-bl-none border border-line">
+                <div className="bg-surface-alt p-4 rounded-2xl rounded-bl-none border border-line">
                   <div className="flex gap-1.5">
                     <div className="w-2 h-2 bg-accent rounded-full animate-bounce"></div>
                     <div className="w-2 h-2 bg-accent rounded-full animate-bounce [animation-delay:0.2s]"></div>
@@ -359,7 +359,7 @@ const Chatbot: React.FC = () => {
           </div>
 
           {/* Input */}
-          <div className="p-4 border-t border-line flex gap-2 items-center shrink-0 bg-cream dark:bg-gray-900">
+          <div className="p-4 border-t border-line flex gap-2 items-center shrink-0 bg-surface-alt">
             <input 
               type="text" 
               value={inputValue}
@@ -367,13 +367,13 @@ const Chatbot: React.FC = () => {
               onKeyDown={(e) => e.key === 'Enter' && handleSend()}
               placeholder="Ask about lead reactivation..."
               disabled={false}
-              className="flex-grow bg-white/80 dark:bg-black/20 border border-line p-2.5 rounded-lg outline-none focus:border-accent/50 transition-all text-sm text-ink placeholder:text-muted/50 disabled:opacity-50"
+              className="flex-grow bg-black/30 border border-line p-2.5 rounded-lg outline-none focus:border-accent/50 transition-all text-sm text-ink placeholder:text-muted/50 disabled:opacity-50"
             />
             
             <button 
               onClick={handleSend}
               disabled={isLoading || !inputValue.trim()}
-              className="bg-accent hover:bg-accent-dark text-white p-2.5 rounded-lg transition-all duration-200 disabled:opacity-50 disabled:grayscale active:scale-95 shadow-lg shadow-accent/10"
+              className="bg-accent hover:bg-gold-light text-black p-2.5 rounded-lg transition-all duration-200 disabled:opacity-50 disabled:grayscale active:scale-95 shadow-lg shadow-accent/10"
             >
               <svg className="w-5 h-5" style={{ transform: 'rotate(90deg)' }} fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />

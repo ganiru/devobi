@@ -4,36 +4,71 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Black & gold luxury rebrand (Dec 2026): the site is black in both themes.
+   The light/dark toggle is kept for compatibility, but both palettes are the
+   same black-and-gold identity so the brand never flips back to cream. */
 :root {
-  color-scheme: light;
-  --color-bg: #FAF9F6;
-  --color-surface: #FFFFFF;
-  --color-surface-alt: #F5F2E9;
-  --color-cream: #FAF9F6;
-  --color-cream-alt: #F5F2E9;
-  --color-ink: #191713;
-  --color-muted: #6F6A5D;
-  --color-line: #E8E5DC;
-  --color-accent: #E4572E;
-  --color-accent-dark: #C6481F;
-  --color-accent-soft: #FCEAE2;
-  --color-dark: #17140F;
+  color-scheme: dark;
+  --color-bg: #0A0908;
+  --color-surface: #14110D;
+  --color-surface-alt: #1B1712;
+  --color-cream: #0A0908;
+  --color-cream-alt: #14110D;
+  --color-ink: #F5F1E8;
+  --color-muted: #B7B1A4;
+  --color-line: #2E2820;
+  --color-accent: #C9A227;
+  --color-accent-dark: #A8861B;
+  /* Gold as *text*. The bright brand gold is only 2.4:1 on paper, so the
+     light palette swaps in an antique gold for text and keeps the bright one
+     for fills (black on #C9A227 is 8.7:1). */
+  --color-accent-ink: #D4AF37;
+  --color-accent-soft: rgba(201, 162, 39, 0.12);
+  --color-dark: #0A0908;
+  /* The black "luxury card" panels are brand furniture, not theme surfaces:
+     they stay dark in both palettes so the ivory light theme reads as an
+     ivory page with black cards. Defined once here; .light inherits them. */
+  --color-panel: #221E17;
+  --color-panel-line: #373226;
+  --color-panel-ink: #F5F1E8;
+  --color-panel-muted: #B7B1A4;
 }
 
 .dark {
   color-scheme: dark;
-  --color-bg: #0f1117;
-  --color-surface: #17141a;
-  --color-surface-alt: #0f1117;
-  --color-cream: #0f1117;
-  --color-cream-alt: #17141a;
-  --color-ink: #f3f4f6;
-  --color-muted: #9CA3AF;
-  --color-line: #374151;
-  --color-accent: #E4572E;
-  --color-accent-dark: #d04a26;
-  --color-accent-soft: #2d1a14;
-  --color-dark: #17140F;
+  --color-bg: #0A0908;
+  --color-surface: #14110D;
+  --color-surface-alt: #1B1712;
+  --color-cream: #0A0908;
+  --color-cream-alt: #14110D;
+  --color-ink: #F5F1E8;
+  --color-muted: #B7B1A4;
+  --color-line: #2E2820;
+  --color-accent: #C9A227;
+  --color-accent-dark: #A8861B;
+  --color-accent-ink: #D4AF37;
+  --color-accent-soft: rgba(201, 162, 39, 0.12);
+  --color-dark: #0A0908;
+}
+
+/* Opt-in light palette, toggled from the navbar. Declared last so it wins
+   over .dark (both are single-class selectors). The black CTA bands keep
+   --color-dark near-black on purpose: ivory page, black bands, brand gold. */
+.light {
+  color-scheme: light;
+  --color-bg: #F6F1E7;
+  --color-surface: #FCF9F2;
+  --color-surface-alt: #EFE8D9;
+  --color-cream: #F6F1E7;
+  --color-cream-alt: #FCF9F2;
+  --color-ink: #16130E;
+  --color-muted: #5E574B;
+  --color-line: #DFD5C1;
+  --color-accent: #C9A227;
+  --color-accent-dark: #A8861B;
+  --color-accent-ink: #7A5E0F;
+  --color-accent-soft: rgba(201, 162, 39, 0.14);
+  --color-dark: #14110D;
 }
 
 html {
@@ -60,11 +95,11 @@ body {
 }
 
 .glass {
-  background: rgba(255, 255, 255, 0.04);
+  background: rgba(201, 162, 39, 0.04);
   backdrop-filter: blur(10px);
-  border: 1px solid rgba(255, 255, 255, 0.09);
+  border: 1px solid rgba(201, 162, 39, 0.18);
 }
 
 .section-alt {
-  background-color: #131720;
+  background-color: #14110D;
 }

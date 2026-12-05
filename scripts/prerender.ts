@@ -10,7 +10,6 @@
 
 import path from 'node:path';
 
-import '../scripts/register-css-stub.js';
 import { prerender } from '../seo/prerender.js';
 
 async function main() {

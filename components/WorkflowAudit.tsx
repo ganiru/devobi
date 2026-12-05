@@ -184,7 +184,7 @@ const WorkflowAudit: React.FC = () => {
                             <button
                                 type="submit"
                                 disabled={!selectedBottleneck || isLoading}
-                                className="md:col-span-2 cursor-pointer bg-emerald-500 hover:bg-emerald-400 disabled:bg-gray-600 disabled:cursor-not-allowed text-black py-4 rounded-sm font-bold text-lg transition-all"
+                                className="md:col-span-2 cursor-pointer bg-emerald-500 hover:bg-emerald-400 disabled:bg-surface-alt disabled:text-muted disabled:cursor-not-allowed text-black py-4 rounded-sm font-bold text-lg transition-all"
                             >
                                 {isLoading ? "Submitting..." : "Submit"}
                             </button>

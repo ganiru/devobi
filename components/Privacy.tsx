@@ -13,7 +13,7 @@ const Privacy: React.FC = () => {
                 </section>
 
                 <section>
-                    <h2 className="text-2xl font-semibold text-accent-dark dark:text-accent mb-4">Information We Collect</h2>
+                    <h2 className="text-2xl font-semibold text-accent-dark dark:text-accent-ink mb-4">Information We Collect</h2>
                     <p className="mb-4">
                         We do not require registration or account creation to use our website. The only personal information we receive is what you voluntarily provide through our contact and inquiry forms, which may include:
                     </p>
@@ -29,7 +29,7 @@ const Privacy: React.FC = () => {
                 </section>
 
                 <section>
-                    <h2 className="text-2xl font-semibold text-accent-dark dark:text-accent mb-4">How We Use Your Information</h2>
+                    <h2 className="text-2xl font-semibold text-accent-dark dark:text-accent-ink mb-4">How We Use Your Information</h2>
                     <p className="mb-4">
                         Any information you provide is used solely for the specific purpose for which it was submitted. This includes:
                     </p>
@@ -45,26 +45,26 @@ const Privacy: React.FC = () => {
                 </section>
 
                 <section>
-                    <h2 className="text-2xl font-semibold text-accent-dark dark:text-accent mb-4">Sharing of Your Information</h2>
+                    <h2 className="text-2xl font-semibold text-accent-dark dark:text-accent-ink mb-4">Sharing of Your Information</h2>
                     <p>
                         We do not sell, rent, trade, or share your personal information with any third parties — for marketing or any other purpose. Your information is used exclusively by Devobi LLC to fulfill the purpose for which you provided it.
                     </p>
                 </section>
 
                 <section>
-                    <h2 className="text-2xl font-semibold text-accent-dark dark:text-accent mb-4">Third-Party Services</h2>
+                    <h2 className="text-2xl font-semibold text-accent-dark dark:text-accent-ink mb-4">Third-Party Services</h2>
                     <p>
                         Our website may use third-party analytics tools (such as Google Analytics) that collect anonymous, non-personal usage data to help us understand how visitors use our site. These tools do not collect your name, email, phone number, or any personally identifiable information.
                     </p>
                 </section>
 
                 <section>
-                    <h2 className="text-2xl font-semibold text-accent-dark dark:text-accent mb-4">Contact Us</h2>
+                    <h2 className="text-2xl font-semibold text-accent-dark dark:text-accent-ink mb-4">Contact Us</h2>
                     <p>
                         If you have questions or comments about this Privacy Policy, please contact us at:
                     </p>
                     <p className="mt-4 font-semibold">
-                        <a href="mailto:info@devobi.com" className="text-accent-dark dark:text-accent hover:underline transition-colors">
+                        <a href="mailto:info@devobi.com" className="text-accent-dark dark:text-accent-ink hover:underline transition-colors">
                             info@devobi.com
                         </a>
                     </p>
