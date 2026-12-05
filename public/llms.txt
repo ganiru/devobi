@@ -24,6 +24,7 @@ HVAC companies, solar installers, and plumbers.
 - [AI Voice Agent](https://devobi.com/voice): AI voice agents that answer calls, qualify leads, and book appointments 24/7 for service businesses.
 - [Voice Agent Demo](https://devobi.com/voicedemo): Try live Plumber, Medspa, African Market, and Kidz Playon voice agents in your browser.
 - [Free 14-Day Pilot](https://devobi.com/free-pilot): Pilot terms and application.
+- [Pricing](https://devobi.com/pricing): Free 14-day pilot, Reactivate $497/mo, and the Aura voice add-on +$397/mo for existing customers. Annual: pay 10 months, get 12.
 - [Privacy Policy](https://devobi.com/privacy): Data collection and handling.
 
 ## Contact

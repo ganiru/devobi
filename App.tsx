@@ -17,6 +17,7 @@ import PlumberVoiceVideo from './components/PlumberVoiceVideo';
 import MedspaApp from './medspa/App';
 import PlumberApp from './plumber/App';
 import PlumbersLandingPage from './components/PlumbersLandingPage';
+import PricingPage from './components/PricingPage';
 import VoiceLandingPage from './components/VoiceLandingPage';
 import VoiceDemo from './components/VoiceDemo';
 
@@ -93,6 +94,7 @@ export const AppRoutes = () => {
           <Route path="/voicedemo/:assistant" element={<VoiceDemo />} />
           <Route path="/plumbers" element={<PlumbersLandingPage />} />
           <Route path="/for-plumbers" element={<PlumbersLandingPage />} />
+          <Route path="/pricing" element={<PricingPage />} />
           <Route path="*" element={<LandingPage />} />
         </Routes>
       </main>
@@ -105,6 +107,7 @@ export const AppRoutes = () => {
             <Link to="/voice" className="text-muted no-underline hover:text-ink transition-colors">Voice AI</Link>
             <Link to="/voicedemo" className="text-muted no-underline hover:text-ink transition-colors">Voice Demo</Link>
             <Link to="/free-pilot" className="text-muted no-underline hover:text-ink transition-colors">Free Pilot</Link>
+            <Link to="/pricing" className="text-muted no-underline hover:text-ink transition-colors">Pricing</Link>
             <Link to="/privacy" className="text-muted no-underline hover:text-ink transition-colors">Privacy</Link>
             <a href="mailto:info@devobi.com" className="text-muted no-underline hover:text-ink transition-colors">info@devobi.com</a>
             {/* vCard download. A plain <a>, not <Link>, and deliberately without

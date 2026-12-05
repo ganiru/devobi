@@ -41,6 +41,7 @@ const Navbar: React.FC = () => {
               <a href="#trades" className="text-muted text-sm font-medium no-underline hover:text-ink transition-colors">The Trades</a>
             )}
             <a href="/#demo" className="text-muted text-sm font-medium no-underline hover:text-ink transition-colors">Demo</a>
+            <a href="/pricing" className="text-muted text-sm font-medium no-underline hover:text-ink transition-colors">Pricing</a>
             <a href="#pilot" className="text-muted text-sm font-medium no-underline hover:text-ink transition-colors">Pilot</a>
             <a href="/voicedemo" className="text-muted text-sm font-medium no-underline hover:text-ink transition-colors">Voice Demo</a>
           </div>

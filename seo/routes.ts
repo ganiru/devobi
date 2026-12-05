@@ -115,6 +115,16 @@ export const SEO_ROUTES: SeoMeta[] = [
     lastmod: '2026-10-03',
   },
   {
+    path: '/pricing',
+    title: 'Pricing — Free 14-Day Pilot & Reactivate $497/mo | Devobi',
+    description:
+      'Simple pricing: a free 14-day pilot on 50–500 coldest leads with a 3+ qualified responses guarantee, then Reactivate at $497/mo for up to 1,000 dormant contacts. Aura voice add-on +$397/mo for existing customers. Annual: pay 10 months, get 12.',
+    image: '/images/og-default.png',
+    priority: 0.9,
+    changefreq: 'monthly',
+    lastmod: '2026-12-05',
+  },
+  {
     path: '/privacy',
     title: 'Privacy Policy | Devobi',
     description:
