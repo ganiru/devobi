@@ -31,10 +31,7 @@ export default function PlumberApp() {
       </div>
 
       {/* Top Navbar */}
-      <Navbar
-        onOpenVoice={() => setIsVoiceOpen(true)}
-        onOpenBooking={handleOpenBooking}
-      />
+      <Navbar onOpenBooking={handleOpenBooking} />
 
       {/* Main Content */}
       <main id="main-content" style={{ position: 'relative', zIndex: 1 }}>
@@ -42,8 +39,8 @@ export default function PlumberApp() {
           onOpenVoice={() => setIsVoiceOpen(true)}
           onOpenBooking={handleOpenBooking}
         />
-        <Treatments onOpenVoice={() => setIsVoiceOpen(true)} />
-        <BeforeAfter onOpenBooking={handleOpenBooking} />
+        <Treatments />
+        <BeforeAfter />
       </main>
 
       {/* Persistent Floating Voice Agent Orb */}

@@ -1,7 +1,11 @@
 import React from 'react';
 import { Wrench, Phone, Calendar } from 'lucide-react';
 
-export default function Navbar({ onOpenBooking }) {
+type NavbarProps = {
+  onOpenBooking: () => void;
+};
+
+export default function Navbar({ onOpenBooking }: NavbarProps) {
   return (
     <nav className="navbar">
       <div className="section-container nav-wrapper">
