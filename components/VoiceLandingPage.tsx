@@ -219,13 +219,13 @@ const VoiceLandingPage: React.FC = () => {
 
       <section id="pilot" className="py-0 pb-[88px]">
         <div className="wrap">
-          <div className="bg-surface border border-line text-panel-ink rounded-[2px] p-8 max-lg:p-[44px_28px] grid grid-cols-1 lg:grid-cols-2 gap-14 items-center">
+          <div className="bg-surface border border-line text-ink rounded-[2px] p-8 max-lg:p-[44px_28px] grid grid-cols-1 lg:grid-cols-2 gap-14 items-center">
             <div>
-              <Eyebrow dark>Built for Real Teams</Eyebrow>
-              <h2 className="text-[clamp(1.9rem,3.6vw,2.6rem)] font-extrabold tracking-[-0.03em] leading-[1.12] text-white mt-[18px] mb-[14px]">
+              <Eyebrow>Built for Real Teams</Eyebrow>
+              <h2 className="text-[clamp(1.9rem,3.6vw,2.6rem)] font-extrabold tracking-[-0.03em] leading-[1.12] text-ink mt-[18px] mb-[14px]">
                 Let your AI agent handle the first response so your team can focus on the work.
               </h2>
-              <p className="text-[1.13rem] text-panel-muted max-w-[56ch]">
+              <p className="text-[1.13rem] text-muted max-w-[56ch]">
                 From missed calls to appointment capture, the voice system can become your silent front desk — always available, always polite, always moving the opportunity forward.
               </p>
               <ul className="list-none mt-[26px] flex flex-col gap-3">
@@ -234,7 +234,7 @@ const VoiceLandingPage: React.FC = () => {
                 <li className="flex gap-3 items-start text-[0.95rem]"><CheckIcon />No heavy software setup required</li>
               </ul>
               <div className="mt-[30px]">
-                <a href={CALENDLY_LINK} onClick={openCalendly} className="inline-flex items-center gap-2 font-semibold text-[0.95rem] no-underline rounded-full px-[26px] py-[13px] border border-panel-line text-white hover:border-white transition-colors">
+                <a href={CALENDLY_LINK} onClick={openCalendly} className="inline-flex items-center gap-2 font-semibold text-[0.95rem] no-underline rounded-full px-[26px] py-[13px] border border-line text-ink hover:border-ink transition-colors">
                   Book a free consultation
                 </a>
               </div>

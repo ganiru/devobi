@@ -375,13 +375,13 @@ const LandingPage: React.FC = () => {
 
       <section id="pilot" className="py-0">
         <div className="wrap">
-          <div className="bg-surface border border-line text-panel-ink rounded-[6px] p-16 max-lg:p-[44px_28px] grid grid-cols-1 lg:grid-cols-2 gap-14 items-center">
+          <div className="bg-surface border border-line text-ink rounded-[6px] p-16 max-lg:p-[44px_28px] grid grid-cols-1 lg:grid-cols-2 gap-14 items-center">
             <div>
-              <Eyebrow dark>Free 14-Day Pilot · Limited spots per market</Eyebrow>
-              <h2 className="text-[clamp(1.9rem,3.6vw,2.6rem)] font-extrabold tracking-[-0.03em] leading-[1.12] text-white mt-[18px] mb-[14px]">
+              <Eyebrow>Free 14-Day Pilot · Limited spots per market</Eyebrow>
+              <h2 className="text-[clamp(1.9rem,3.6vw,2.6rem)] font-extrabold tracking-[-0.03em] leading-[1.12] text-ink mt-[18px] mb-[14px]">
                 Hand us 50 to 500 of your coldest leads.
               </h2>
-              <p className="text-[1.13rem] text-panel-muted max-w-[56ch]">
+              <p className="text-[1.13rem] text-muted max-w-[56ch]">
                 If you don't get at least 3 qualified responses in 14 days, you pay nothing. No contracts. No setup fees. No risk.
               </p>
               <ul className="list-none mt-[26px] flex flex-col gap-3">
