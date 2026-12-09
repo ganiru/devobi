@@ -8,7 +8,7 @@ const DemoLeadForm: React.FC = () => {
     const defaultFormData = {
         subject: 'New Lead from Demo Form - [EMAIL_ADDRESS]',
         from: '',
-        to: 'sellerleads@devobi.com',
+        to: 'sellerleads@example.com',
         name: '',
         email: '',
         phone: '',

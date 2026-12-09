@@ -125,7 +125,6 @@ const SendMail: React.FC = () => {
                     'Content-Type': 'application/json',
                 },
                 body: JSON.stringify({
-                    from: 'info@devobi.com',
                     to: formData.to,
                     subject: formData.subject,
                     html: htmlMessage,

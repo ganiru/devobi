@@ -33,7 +33,7 @@ const port = process.env.PORT || 3001;
 // the next rotation is an env change, not a deploy.
 const sendMailWebhook =
     process.env.N8N_SEND_MAIL_WEBHOOK_URL ||
-    'https://n8n-production-6955.up.railway.app/webhook/a7f3c19e-64b2-4d0a-8f57-2e9b6c3d14a8';
+    'https://n8n.example.com/webhook/REDACTED';
 
 // The gateway Worker serves the CSV path only and expects GATEWAY_TOKEN, so a
 // gateway URL here can only ever 401/404 — which surfaces to visitors as a 502.
@@ -103,7 +103,11 @@ async function createOpenAIRealtimeClientSecret() {
     return { clientSecret: data.value, expiresAt: data.expires_at, model: OPENAI_REALTIME_MODEL };
 }
 
-const defaultEmailFrom = 'info@devobi.com';
+// Real addresses live in .env.local only, so the committed source shows
+// placeholders. Set these in the deploy environment too.
+const defaultEmailFrom = process.env.MAIL_FROM_EMAIL || 'info@example.com';
+const ownerLeadEmail = process.env.OWNER_EMAIL || 'owner@example.com';
+const sellerLeadsEmail = process.env.SELLER_LEADS_EMAIL || 'sellerleads@example.com';
 
 type EmailPayload = {
     from?: string;
@@ -1039,7 +1043,7 @@ type LeadFlow = {
 const LEAD_FLOWS: Record<string, LeadFlow> = {
     'plumber-pilot': {
         owner: {
-            to: 'obi@devobi.com',
+            to: ownerLeadEmail,
             subject: 'New Plumber Voice Trial Request',
             text: ({ name, email, source }) =>
                 [`Name: ${name}`, `Email: ${email}`, `Source: ${source}`].join('\n'),
@@ -1072,7 +1076,7 @@ In the meantime, you can test it live (as a pretend customer) by calling this nu
     'free-pilot': {
         fields: [{ key: 'leads', max: 60 }],
         owner: {
-            to: 'obi@devobi.com',
+            to: ownerLeadEmail,
             subject: 'New Free Pilot Application',
             text: ({ name, email, leads }) =>
                 [`Name: ${name}`, `Email: ${email}`, `Dormant leads: ${leads}`].join('\n'),
@@ -1103,7 +1107,7 @@ Looking forward to talking with you.`,
     'landing-page': {
         fields: [{ key: 'industry', max: 120 }, { key: 'leads', max: 60 }],
         owner: {
-            to: 'obi@devobi.com',
+            to: ownerLeadEmail,
             subject: 'New Free Pilot Application',
             text: ({ name, email, industry, leads }) =>
                 [`Name: ${name}`, `Email: ${email}`, `Industry: ${industry}`, `Dormant leads: ${leads}`].join('\n'),
@@ -1131,7 +1135,7 @@ Looking forward to talking with you.`,
     'voice-demo': {
         fields: [{ key: 'businessType', max: 120 }],
         owner: {
-            to: 'obi@devobi.com',
+            to: ownerLeadEmail,
             subject: 'New Phone Voice Agent Interest — Voice Demo',
             text: ({ name, email, businessType }) =>
                 `Name: ${name}\nEmail: ${email}\nBusiness Type: ${businessType}`,
@@ -1151,7 +1155,7 @@ Looking forward to talking with you.`,
     'voice-landing': {
         fields: [{ key: 'industry', max: 120 }],
         owner: {
-            to: 'obi@devobi.com',
+            to: ownerLeadEmail,
             subject: 'New 14-Day Free Pilot Request for Voice Agent',
             text: ({ name, email, industry }) => `Name: ${name}\nEmail: ${email}\nIndustry: ${industry}`,
             html: ({ name, email, industry }) => `<div><h2>New 14-Day Free Pilot Request for Voice Agent</h2><p><strong>Name:</strong> ${escapeHtmlText(name)}</p><p><strong>Email:</strong> ${escapeHtmlText(email)}</p><p><strong>Industry:</strong> ${escapeHtmlText(industry)}</p></div>`,
@@ -1169,7 +1173,7 @@ Looking forward to talking with you.`,
             { key: 'message', max: 4000, multiline: true },
         ],
         owner: {
-            to: 'obi@devobi.com',
+            to: ownerLeadEmail,
             subject: 'New Workflow Audit Request',
             text: ({ name, email, crm, bottleneck, message }) =>
                 [
@@ -1197,7 +1201,7 @@ Looking forward to talking with you.`,
         requireContact: false,
         fields: [{ key: 'message', max: 4000, multiline: true, required: true }],
         owner: {
-            to: 'sellerleads@devobi.com',
+            to: sellerLeadsEmail,
             subject: 'New Lead from Demo Form - [EMAIL_ADDRESS]',
             text: ({ message }) => message,
             html: ({ message }) => `<p>${escapeHtmlText(message).replace(/\n/g, '<br>')}</p>`,
