@@ -8,7 +8,7 @@ const WorkflowAudit: React.FC = () => {
     const [isLoading, setIsLoading] = useState(false);
     const [error, setError] = useState('');
 
-    const CALENDLY_LINK = "https://calendly.com/obinnae/ai-consultation?utm_source=workflowaudit&utm_campaign=audit_launch";
+    const CALENDLY_LINK = `${process.env.CALENDLY_URL || "https://calendly.com/example/consultation"}?utm_source=workflowaudit&utm_campaign=audit_launch`;
     const VIMEO_LINK = "https://vimeo.com/1174179749?utm_source=devobi_website&utm_medium=audit_page";
 
     const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {

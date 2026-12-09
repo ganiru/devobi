@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 
-const CALENDLY_LINK = 'https://calendly.com/obinnae/ai-consultation?utm_source=voice_page&utm_campaign=voice_agent';
+const CALENDLY_LINK = `${process.env.CALENDLY_URL || 'https://calendly.com/example/consultation'}?utm_source=voice_page&utm_campaign=voice_agent`;
 const LOOM_LINK = 'https://www.loom.com/embed/d9edc08096af49ff9c06e6e53e2dcf4c';
 
 /** Loads the Calendly widget script once so initPopupWidget is available. */

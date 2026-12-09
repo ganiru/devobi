@@ -2,6 +2,8 @@ import React from 'react';
 import { useLocation } from 'react-router-dom';
 import { useTheme } from './ThemeContext';
 
+const CALENDLY_LINK = process.env.CALENDLY_URL || 'https://calendly.com/example/consultation';
+
 const Navbar: React.FC = () => {
   const { theme, toggle } = useTheme();
   const { pathname } = useLocation();
@@ -65,7 +67,7 @@ const Navbar: React.FC = () => {
             )}
           </button>
           <a
-            href="https://calendly.com/obinnae/ai-consultation"
+            href={CALENDLY_LINK}
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex items-center gap-2 font-semibold text-sm no-underline rounded-full border border-transparent px-[20px] py-[10px] bg-accent text-black hover:bg-gold-light transition-colors"

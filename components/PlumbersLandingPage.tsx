@@ -5,7 +5,7 @@ import MissedCallsCalculator from './MissedCallsCalculator';
 import VoiceAgentModal from '../plumber/components/VoiceAgent/VoiceAgentModal';
 import '../plumber/components/VoiceAgent/VoiceAgent.css';
 
-const CALENDLY_LINK = "https://calendly.com/obinnae/ai-consultation?utm_source=plumbers_page&utm_campaign=plumber_pilot";
+const CALENDLY_LINK = `${process.env.CALENDLY_URL || "https://calendly.com/example/consultation"}?utm_source=plumbers_page&utm_campaign=plumber_pilot`;
 const LOOM_LINK = "https://www.loom.com/embed/d9edc08096af49ff9c06e6e53e2dcf4c";
 
 const PhoneIcon = () => (

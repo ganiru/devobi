@@ -1,5 +1,7 @@
 import React from 'react';
 
+const CALENDLY_LINK = process.env.CALENDLY_URL || 'https://calendly.com/example/consultation';
+
 const AboutFounder: React.FC = () => {
   return (
     <section id="about" className="py-20 px-6 md:px-12 border-t border-white/5">
@@ -47,7 +49,7 @@ const AboutFounder: React.FC = () => {
             </div>
 
             <a
-              href="https://calendly.com/obinnae/ai-consultation"
+              href={CALENDLY_LINK}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center gap-2 text-emerald-400 hover:text-emerald-300 font-semibold text-sm transition-colors"

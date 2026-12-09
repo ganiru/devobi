@@ -993,12 +993,10 @@ const leadLimiter = rateLimit({
 });
 
 const MAX_LEAD_BODY_BYTES = 16 * 1024;
-const CONSULT_CALENDLY_URL = 'https://calendly.com/obinnae/ai-consultation';
-const FREE_PILOT_CALENDLY_URL =
-    'https://calendly.com/obinnae/ai-consultation?utm_source=free_pilot&utm_campaign=pilot_launch';
-const VOICE_CALENDLY_URL =
-    'https://calendly.com/obinnae/ai-consultation?utm_source=voice_page&utm_campaign=voice_agent';
-const PLUMBER_DEMO_NUMBER = '+1 (469) 606-0963';
+const CONSULT_CALENDLY_URL = process.env.CALENDLY_URL || 'https://calendly.com/example/consultation';
+const FREE_PILOT_CALENDLY_URL = `${CONSULT_CALENDLY_URL}?utm_source=free_pilot&utm_campaign=pilot_launch`;
+const VOICE_CALENDLY_URL = `${CONSULT_CALENDLY_URL}?utm_source=voice_page&utm_campaign=voice_agent`;
+const PLUMBER_DEMO_NUMBER = process.env.PLUMBER_DEMO_NUMBER || '+1 (555) 010-0100';
 
 /** Escapes visitor input before it is interpolated into an HTML email body. */
 function escapeHtmlText(value: string): string {

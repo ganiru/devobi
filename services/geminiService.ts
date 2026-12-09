@@ -3,7 +3,7 @@ import { GoogleGenAI } from "@google/genai";
 import { Message } from "../types";
 import systemPrompt from "../prompts/system-prompt.txt?raw";
 
-export const CALENDLY_LINK = "https://calendly.com/obinnae/ai-consultation";
+export const CALENDLY_LINK = process.env.CALENDLY_URL || "https://calendly.com/example/consultation";
 
 export const SYSTEM_INSTRUCTION = systemPrompt;
 

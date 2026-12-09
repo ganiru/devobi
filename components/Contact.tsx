@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 
+const CALENDLY_LINK = process.env.CALENDLY_URL || 'https://calendly.com/example/consultation';
+
 const faqs = [
   {
     q: "Does this work with my CRM?",
@@ -95,7 +97,7 @@ const Contact: React.FC = () => {
           <div className="mt-10 text-center">
             <p className="text-sm text-gray-500 mb-2">Prefer to just talk it through?</p>
             <a
-              href="https://calendly.com/obinnae/ai-consultation"
+              href={CALENDLY_LINK}
               target="_blank"
               rel="noopener noreferrer"
               className="text-emerald-400 hover:text-emerald-300 text-sm font-semibold underline underline-offset-4 transition-colors"

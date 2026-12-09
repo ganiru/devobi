@@ -1,6 +1,8 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 
+const CALENDLY_LINK = process.env.CALENDLY_URL || 'https://calendly.com/example/consultation';
+
 const Founding: React.FC = () => {
     const tiers = [
         {
@@ -112,7 +114,7 @@ const Founding: React.FC = () => {
                             </ul>
 
                             <Link
-                                to={tier.cta.includes("Strategy") ? "https://calendly.com/obinnae/ai-consultation" : "/workflow-audit"}
+                                to={tier.cta.includes("Strategy") ? CALENDLY_LINK : "/workflow-audit"}
                                 onClick={() => window.scrollTo(0, 0)}
                                 className={`block text-center px-6 py-3 rounded-lg font-semibold transition-all ${
                                     tier.highlighted

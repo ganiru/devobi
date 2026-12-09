@@ -91,6 +91,7 @@ export default defineConfig(({ mode }) => {
     define: {
       'process.env.API_KEY': JSON.stringify(env.GEMINI_API_KEY),
       'process.env.GEMINI_API_KEY': JSON.stringify(env.GEMINI_API_KEY),
+      'process.env.CALENDLY_URL': JSON.stringify(env.CALENDLY_URL),
       'process.env.VAPI_PUBLIC_KEY': JSON.stringify(env.VAPI_PUBLIC_KEY),
       'process.env.RECAPTCHA_KEY': JSON.stringify(env.RECAPTCHA_KEY),
       // Server-only secrets (AUTH_HEADER, N8N_WEBHOOK_SECRET, TURNSTILE_SECRET_KEY)

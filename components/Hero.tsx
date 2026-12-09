@@ -2,7 +2,7 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 
 const Hero: React.FC = () => {
-  const CALENDLY_LINK = "https://calendly.com/obinnae/ai-consultation";
+  const CALENDLY_LINK = process.env.CALENDLY_URL || "https://calendly.com/example/consultation";
 
   return (
     <section className="relative pt-44 pb-20 px-6 md:px-12 flex flex-col items-center justify-center text-center overflow-hidden">
