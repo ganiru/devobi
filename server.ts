@@ -691,7 +691,7 @@ app.post('/api/reactivate', (req, res) => {
                 cleanField(fields['cf-turnstile-response'], 2048, true),
                 requestIp(req),
             );
-            if (!turnstile.ok) {
+            if (turnstile.ok === false) {
                 if (turnstile.reason === 'not_configured' || turnstile.reason === 'unavailable') {
                     return res.status(503).json({ success: false, error: 'verification_unavailable' });
                 }
@@ -699,7 +699,7 @@ app.post('/api/reactivate', (req, res) => {
             }
 
             const inspection = inspectCsv(file.buffer);
-            if (!inspection.ok) {
+            if (inspection.ok === false) {
                 console.warn('[Reactivate] Rejected CSV:', inspection.reason);
                 return res.status(400).json({ success: false, error: inspection.reason });
             }
@@ -1008,6 +1008,13 @@ function escapeHtmlText(value: string): string {
         .replace(/'/g, '&#39;');
 }
 
+function renderMarkdown(text: string): string {
+    return escapeHtmlText(text)
+        .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+        .replace(/\*(.+?)\*/g, '<em>$1</em>')
+        .replace(/(https?:\/\/\S+)/g, '<a href="$1" target="_blank" rel="noopener noreferrer">$1</a>')
+        .replace(/\n/g, '<br>');
+}
 type LeadFields = Record<string, string>;
 
 type LeadFieldSpec = {
@@ -1054,7 +1061,7 @@ const LEAD_FLOWS: Record<string, LeadFlow> = {
         },
         visitor: {
             subject: 'Next step: schedule your plumber voice agent pilot',
-            text: ({ name }) => `Hi ${name},\n\nThank you for your interest in our free trial. 
+            text: ({ name }) => `Hi ${name},\n\nThank you for your interest in our free trial.
 The next step is a quick 30-minute setup call. We'll listen to how you currently handle calls and get the AI voice agent running.
 Choose a time that works for you here: ${CONSULT_CALENDLY_URL}
 If none of the available slots work, just reply to this email and we'll find a time that does.
@@ -1087,7 +1094,7 @@ In the meantime, you can test it live (as a pretend customer) by calling this nu
         },
         visitor: {
             subject: 'Your Free Pilot Meeting Invite',
-            text: ({ name }) => `Hi ${name},\n\nThank you for your interest in our free pilot. 
+            text: ({ name }) => `Hi ${name},\n\nThank you for your interest in our free pilot.
 The next step is a quick 30-minute consultation call. We'll go over how you currently handle leads, see where dormant contacts might be turning into missed revenue, and figure out whether the pilot is a good fit for you.
 You can pick a time that works best for you here: ${CONSULT_CALENDLY_URL}
 If none of the available slots work, just reply to this email and we'll find a time that does.
