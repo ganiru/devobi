@@ -21,11 +21,12 @@ export const ORGANIZATION_SCHEMA = {
   description:
     'AI lead reactivation for home service contractors. Devobi reactivates dormant CRM leads into booked estimates.',
   email: 'info@devobi.com',
-  founder: {
-    '@type': 'Person',
-    name: 'Obinna Ezeilo',
-    jobTitle: 'Founder',
-  },
+  telephone: '(469) 850-2291',
+  founder: { '@id': `${SITE_URL}/#founder` },
+  sameAs: [
+    'https://www.linkedin.com/company/devobi-llc',
+    'https://www.facebook.com/profile.php?id=61555954035710',
+  ],
   areaServed: {
     '@type': 'Country',
     name: 'United States',
@@ -35,6 +36,30 @@ export const ORGANIZATION_SCHEMA = {
     'Home services automation',
     'CRM integration',
     'AI sales follow-up',
+  ],
+} as const;
+
+/** Founder entity. Referenced by ORGANIZATION_SCHEMA.founder via @id. */
+export const PERSON_SCHEMA = {
+  '@type': 'Person',
+  '@id': `${SITE_URL}/#founder`,
+  name: 'Obinna Ezeilo',
+  jobTitle: 'Founder',
+  url: `${SITE_URL}/`,
+  image: `${SITE_URL}/images/obi-headshot.png`,
+  sameAs: ['https://www.linkedin.com/in/obinnae'],
+  worksFor: { '@id': `${SITE_URL}/#organization` },
+  address: {
+    '@type': 'PostalAddress',
+    addressLocality: 'Frisco',
+    addressRegion: 'TX',
+    addressCountry: 'US',
+  },
+  knowsAbout: [
+    'Lead reactivation',
+    'AI voice agents',
+    'Agentic workflow design',
+    'LLM integration and orchestration',
   ],
 } as const;
 
@@ -86,7 +111,7 @@ export const FAQ_SCHEMA = {
       name: 'Does Devobi cost anything to get started?',
       acceptedAnswer: {
         '@type': 'Answer',
-        text: 'The first 14 days are a free pilot. Hand us your 500 coldest leads and if you do not get at least 3 qualified responses, you pay nothing. There are no contracts and no setup fees.',
+        text: 'The first 14 days are a 100% free pilot with $0 setup fees. If we don\'t generate at least 3 qualified responses from your dormant leads, you walk away and pay nothing. Once we prove the system works, it is a flat $497/month (our Founding Partner lock-in rate, regularly $997/month) to keep the reactivation and speed-to-lead engine running. Month-to-month, cancel anytime.',
       },
     },
     {
@@ -207,6 +232,7 @@ export function buildGraph(extra: object[] = []) {
     '@context': 'https://schema.org',
     '@graph': [
       ORGANIZATION_SCHEMA,
+      PERSON_SCHEMA,
       WEBSITE_SCHEMA,
       SERVICES_SCHEMA,
       OFFER_SCHEMA,

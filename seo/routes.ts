@@ -63,17 +63,17 @@ export const SEO_ROUTES: SeoMeta[] = [
     image: '/images/og-default.png',
     priority: 1.0,
     changefreq: 'weekly',
-    lastmod: '2026-12-05',
+    lastmod: '2026-12-18',
   },
   {
     path: '/plumbers',
     title: 'AI Lead Reactivation for Plumbers | Devobi',
     description:
-      'Reactivate old plumbing leads and booked-but-lost jobs. Devobi sends personalized text and email follow-ups to your dormant CRM contacts and books service calls on your calendar automatically.',
+      'Reactivate old plumbing leads. Devobi sends AI-written text and email follow-ups to dormant CRM contacts and books service calls on your calendar.',
     image: '/images/og-default.png',
     priority: 0.9,
     changefreq: 'weekly',
-    lastmod: '2026-10-03',
+    lastmod: '2026-12-18',
   },
   {
     path: '/plumber-voice-demo',
@@ -87,11 +87,11 @@ export const SEO_ROUTES: SeoMeta[] = [
     path: '/voice',
     title: 'AI Voice Agent for Home Service Businesses | Devobi',
     description:
-      'Devobi builds AI voice agents that answer calls, qualify leads, and book appointments 24/7 for service businesses. Give every customer a fast, human-sounding response without adding staff.',
+      'Devobi builds AI voice agents that answer calls, qualify leads, and book appointments 24/7 for home service businesses. No extra staff needed.',
     image: '/images/og-default.png',
     priority: 0.9,
     changefreq: 'weekly',
-    lastmod: '2026-10-07',
+    lastmod: '2026-12-18',
   },
   {
     path: '/voicedemo',

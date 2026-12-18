@@ -76,6 +76,32 @@ function injectBotHints(template: string, pathname: string): string {
   );
 }
 
+function escapeXml(value: string): string {
+  return value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
+/**
+ * Builds sitemap.xml from SEO_ROUTES, so the sitemap can never drift from the
+ * route metadata. Indexable routes only; noindex routes stay out.
+ */
+export function renderSitemap(): string {
+  const urls = SEO_ROUTES.filter((route) => !route.noindex)
+    .map((route) => {
+      const lines = [
+        '  <url>',
+        `    <loc>${escapeXml(absoluteUrl(route.path))}</loc>`,
+        route.lastmod ? `    <lastmod>${route.lastmod}</lastmod>` : '',
+        route.changefreq ? `    <changefreq>${route.changefreq}</changefreq>` : '',
+        route.priority !== undefined ? `    <priority>${route.priority.toFixed(1)}</priority>` : '',
+        '  </url>',
+      ].filter(Boolean);
+      return lines.join('\n');
+    })
+    .join('\n');
+
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<!-- Generated from seo/routes.ts — update routes.ts, not this file. -->\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`;
+}
+
 function fileNameFor(pathname: string): { file: string; dir: string } {
   if (pathname === '/') {
     return { file: 'index.html', dir: '.' };
@@ -131,6 +157,14 @@ export async function prerender(outDir: string): Promise<string[]> {
   // 3) A real 404 document. Rendered with the not-found path so it is
   //    noindex and self-canonical.
   await write('404.html', build('/404', true));
+
+  // 4) Empty app shell for the client-rendered demo microsites (/medspa,
+  //    /plumber). It carries noindex metadata so those demo businesses never
+  //    compete with the real pages, and an empty #root so React mounts cleanly.
+  await write('shell.html', injectHead(template, '/medspa'));
+
+  // 5) Sitemap generated from SEO_ROUTES so it cannot drift from the metadata.
+  await write('sitemap.xml', renderSitemap());
 
   return written;
 }
