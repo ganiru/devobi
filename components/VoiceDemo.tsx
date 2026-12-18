@@ -136,58 +136,60 @@ const VoiceDemo: React.FC = () => {
           </p>
         </header>
 
-        {/* A deep link names its agent, so the picker is hidden and the page
-            reads as that single assistant's demo. */}
-        {!lockedAgent && (
-          <div className="mb-8 flex flex-col items-center">
-            <label
-              htmlFor="assistant-select"
-              className="block text-sm font-semibold text-muted mb-2"
-            >
-              Choose an assistant
-            </label>
-            <select
-              id="assistant-select"
-              value={selectedAgent.key}
-              onChange={(e) => setPickedKey(e.target.value)}
-              className="max-w-[320px] w-full bg-surface border border-line rounded-md px-4 py-3 text-[0.95rem] text-ink cursor-pointer focus:outline-none focus:ring-2 focus:ring-accent/50"
-            >
-              {VOICE_AGENTS.map((agent) => (
-                <option key={agent.key} value={agent.key}>
-                  {agent.label}
-                </option>
-              ))}
-            </select>
-          </div>
-        )}
+        <div className="flex flex-col md:flex-row md:items-center md:justify-center gap-3">
+          {/* A deep link names its agent, so the picker is hidden and the page
+              reads as that single assistant's demo. */}
+          {!lockedAgent && (
+            <div className="flex flex-col items-center md:items-start md:shrink-0">
+              <label
+                htmlFor="assistant-select"
+                className="block text-sm font-semibold text-muted mb-2"
+              >
+                Choose an assistant
+              </label>
+              <select
+                id="assistant-select"
+                value={selectedAgent.key}
+                onChange={(e) => setPickedKey(e.target.value)}
+                className="max-w-[320px] md:max-w-[160px] w-full bg-surface border border-line rounded-md px-4 py-3 text-[0.95rem] text-ink cursor-pointer focus:outline-none focus:ring-2 focus:ring-accent/50"
+              >
+                {VOICE_AGENTS.map((agent) => (
+                  <option key={agent.key} value={agent.key}>
+                    {agent.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
 
-        <div className="flex justify-center">
-          <Suspense
-            fallback={
-              <div className="bg-surface border border-line rounded-md p-8 text-center text-muted">
-                Loading voice agent…
-              </div>
-            }
-          >
-            <InlineVoiceAgent
-              assistantId={selectedAssistantId}
-              eyebrow={selectedAssistantLabel || 'Voice assistant'}
-              title={`${selectedAssistantLabel.charAt(0).toUpperCase()}${selectedAssistantLabel.slice(1)} voice agent`}
-              icon={ASSISTANT_ICONS[selectedAgent.key] ?? DEFAULT_ICON}
-            />
-            {/*<VapiWidget
-              publicKey={VAPI_PUBLIC_KEY}
-              assistantId={selectedAssistantId}
-              mode="voice"
-              theme="light"
-              title={`Talk to a ${selectedAssistantLabel.charAt(0).toUpperCase()}${selectedAssistantLabel.slice(1)} Voice Agent`}
-              startButtonText="Let's Talk"
-              endButtonText="End Call"
-              size="full"
-              chatEmptyMessage="Hi! How can I help you today?"
-              voiceEmptyMessage="Click to start a voice conversation"
-            />*/}
-          </Suspense>
+          <div className="flex justify-center">
+            <Suspense
+              fallback={
+                <div className="bg-surface border border-line rounded-md p-8 text-center text-muted">
+                  Loading voice agent…
+                </div>
+              }
+            >
+              <InlineVoiceAgent
+                assistantId={selectedAssistantId}
+                eyebrow={selectedAssistantLabel || 'Voice assistant'}
+                title={`${selectedAssistantLabel.charAt(0).toUpperCase()}${selectedAssistantLabel.slice(1)} voice agent`}
+                icon={ASSISTANT_ICONS[selectedAgent.key] ?? DEFAULT_ICON}
+              />
+              {/*<VapiWidget
+                publicKey={VAPI_PUBLIC_KEY}
+                assistantId={selectedAssistantId}
+                mode="voice"
+                theme="light"
+                title={`Talk to a ${selectedAssistantLabel.charAt(0).toUpperCase()}${selectedAssistantLabel.slice(1)} Voice Agent`}
+                startButtonText="Let's Talk"
+                endButtonText="End Call"
+                size="full"
+                chatEmptyMessage="Hi! How can I help you today?"
+                voiceEmptyMessage="Click to start a voice conversation"
+              />*/}
+            </Suspense>
+          </div>
         </div>
 
         {/* Phone version interest section */}

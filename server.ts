@@ -29,6 +29,17 @@ const app = express();
 app.set('trust proxy', 1);
 const port = process.env.PORT || 3001;
 
+// One canonical host: send www.devobi.com to https://devobi.com with a 301,
+// so search engines see a single URL. Railway issues TLS for the www domain.
+app.use((req, res, next) => {
+    const host = (req.headers.host || '').split(':')[0].toLowerCase();
+    if (host === 'www.devobi.com' && (req.method === 'GET' || req.method === 'HEAD')) {
+        res.redirect(301, `https://devobi.com${req.originalUrl}`);
+        return;
+    }
+    next();
+});
+
 // Rotated after the old path was harvested from a public bundle. Overridable so
 // the next rotation is an env change, not a deploy.
 const sendMailWebhook =
@@ -231,7 +242,7 @@ async function createConsultationEvent(event: any) {
         'Calendar invitation email was not sent because service accounts cannot invite attendees without Domain-Wide Delegation.',
     ].filter(Boolean).join('\n');
     const created = await calendar.events.insert({
-        calendarId: event.calendarId || googleCalendarId,
+        calendarId: googleCalendarId,
         sendUpdates: 'none',
         requestBody: {
             summary: event.title || 'VISIA Consultation',
@@ -251,7 +262,7 @@ async function createConsultationEvent(event: any) {
 }
 
 async function bookConsultation(data: any, sheetName: string = 'Leads') {
-    const companyName = data.companyName || data.title || 'Aura AI Voice Concierge';
+    const companyName = cleanField(data.companyName, 120, true) || cleanField(data.title, 120, true) || 'Aura AI Voice Concierge';
     const crm = await addCRMLead(data, sheetName);
     const calendar = await createConsultationEvent({
         title: `${companyName} Consultation - ${data.name}`,
@@ -284,10 +295,10 @@ async function bookConsultation(data: any, sheetName: string = 'Leads') {
                 'Our team will follow up with any additional details.',
             ].join('\n'),
             html: `<div>
-                <p>Hello ${data.name},</p>
-                <p>Your ${companyName} consultation has been reserved.</p>
-                <p><strong>Date:</strong> ${data.preferredDate}<br>
-                <strong>Time:</strong> ${data.preferredTime} (Central Time)</p>
+                <p>Hello ${escapeHtmlText(String(data.name || ''))},</p>
+                <p>Your ${escapeHtmlText(companyName)} consultation has been reserved.</p>
+                <p><strong>Date:</strong> ${escapeHtmlText(String(data.preferredDate || ''))}<br>
+                <strong>Time:</strong> ${escapeHtmlText(String(data.preferredTime || ''))} (Central Time)</p>
                 ${calendar.eventLink ? `<p><a href="${calendar.eventLink}">View calendar event</a></p>` : ''}
                 <p>Our team will follow up with any additional details.</p>
             </div>`,
@@ -300,8 +311,26 @@ async function bookConsultation(data: any, sheetName: string = 'Leads') {
     return { crm, calendar, email };
 }
 
-// Enable all CORS requests (required for Railway deployment)
-app.use(cors());
+// CORS allowlist. Only our own origins (plus local dev) may call the API from
+// a browser. Requests with no Origin header (curl, server-to-server, same-origin
+// document loads) are allowed.
+const ALLOWED_ORIGIN_PATTERNS = [
+    /^https:\/\/(www\.)?devobi\.com$/,
+    /^https:\/\/[a-z0-9-]+\.up\.railway\.app$/,
+    /^http:\/\/localhost(:\d+)?$/,
+    /^http:\/\/127\.0\.0\.1(:\d+)?$/,
+];
+app.use(
+    cors({
+        origin: (origin, callback) => {
+            if (!origin || ALLOWED_ORIGIN_PATTERNS.some((pattern) => pattern.test(origin))) {
+                callback(null, true);
+                return;
+            }
+            callback(null, false);
+        },
+    }),
+);
 
 // Gzip/brotli responses. The JS bundle is ~630 kB raw, so this is a large win.
 app.use(compression());
@@ -530,7 +559,7 @@ app.post('/api/chat', async (req, res) => {
         res.json({ text: result.text || "I'm sorry, I couldn't process that request." });
     } catch (error) {
         console.error("Server-side Gemini Error:", error);
-        res.status(500).json({ error: "Failed to communicate with AI." + error });
+        res.status(500).json({ error: "Failed to communicate with AI." });
     }
 });
 
@@ -642,6 +671,10 @@ async function verifyTurnstileToken(token: string, remoteIp?: string): Promise<T
 }
 
 app.post('/api/reactivate', (req, res) => {
+    if (!hasAccessCookie(req)) {
+        return res.status(401).json({ success: false, error: 'unauthorized' });
+    }
+
     const declaredLength = Number(req.headers['content-length'] || 0);
     if (Number.isFinite(declaredLength) && declaredLength > MAX_REACTIVATE_REQUEST_BYTES) {
         return res.status(413).json({ success: false, error: 'file_too_large' });
@@ -930,6 +963,10 @@ app.post('/api/auth/verify', authLimiter, (req, res) => {
 });
 
 app.post('/api/send-mail', sendMailLimiter, async (req, res) => {
+    if (!hasAccessCookie(req)) {
+        return res.status(401).json({ success: false, error: 'unauthorized' });
+    }
+
     const declaredLength = Number(req.headers['content-length'] || 0);
     if (Number.isFinite(declaredLength) && declaredLength > MAX_MAIL_BODY_BYTES) {
         return res.status(413).json({ success: false, error: 'payload_too_large' });
@@ -1301,7 +1338,16 @@ app.post('/api/lead', leadLimiter, async (req, res) => {
 });
 
 // --- Voice Agent Anti-Bot, Rate Limiting & Verification Infrastructure ---
-const VOICE_SESSION_SECRET = process.env.SESSION_SECRET || process.env.OPENAI_API_KEY || 'devobi-voice-session-salt-2026';
+// No hardcoded fallback salt: a known default would let anyone forge a voice
+// session token. Without SESSION_SECRET a per-process key is used, so tokens
+// simply expire on restart.
+const VOICE_SESSION_SECRET =
+    process.env.SESSION_SECRET ||
+    process.env.AUTH_SESSION_SECRET ||
+    crypto.randomBytes(32).toString('hex');
+if (!process.env.SESSION_SECRET && !process.env.AUTH_SESSION_SECRET) {
+    console.warn('[Voice] No SESSION_SECRET set; voice session tokens use a per-process key.');
+}
 const RECAPTCHA_SECRET_KEY = process.env.RECAPTCHA_SECRET_KEY || '';
 const RECAPTCHA_VERIFY_URL = 'https://www.google.com/recaptcha/api/siteverify';
 
@@ -1326,7 +1372,7 @@ function createVoiceSessionToken(siteKey: string): string {
     return Buffer.from(JSON.stringify({ siteKey, expiresAt, nonce, signature })).toString('base64url');
 }
 
-function verifyAndConsumeVoiceSessionToken(token: string | undefined, expectedSiteKey: string): { ok: boolean; reason?: string } {
+function verifyAndConsumeVoiceSessionToken(token: string | undefined, expectedSiteKey: string, consume = true): { ok: boolean; reason?: string } {
     if (!token) {
         return { ok: false, reason: 'missing_session_token' };
     }
@@ -1349,8 +1395,11 @@ function verifyAndConsumeVoiceSessionToken(token: string | undefined, expectedSi
         if (usedVoiceSessionTokens.has(decoded.nonce)) {
             return { ok: false, reason: 'token_already_used' };
         }
-        // Mark as consumed
-        usedVoiceSessionTokens.set(decoded.nonce, decoded.expiresAt);
+        // Booking consumes the session. Lead capture and calendar events can share
+        // the same session before the booking call consumes it.
+        if (consume) {
+            usedVoiceSessionTokens.set(decoded.nonce, decoded.expiresAt);
+        }
         return { ok: true };
     } catch {
         return { ok: false, reason: 'invalid_format' };
@@ -1359,8 +1408,11 @@ function verifyAndConsumeVoiceSessionToken(token: string | undefined, expectedSi
 
 async function verifyGoogleRecaptcha(token?: string, remoteIp?: string): Promise<{ ok: boolean; score?: number; reason?: string }> {
     if (!RECAPTCHA_SECRET_KEY) {
-        // If secret key is not yet configured, allow session creation in staging/dev
-        return { ok: true };
+        // Fail closed: without the secret every token would "pass", leaving the
+        // voice and booking endpoints open to anyone. Set RECAPTCHA_SECRET_KEY
+        // in the deploy environment.
+        console.error('[reCAPTCHA] RECAPTCHA_SECRET_KEY is not configured; refusing unverified requests.');
+        return { ok: false, reason: 'not_configured' };
     }
     if (!token) return { ok: false, reason: 'missing_token' };
 
@@ -1445,6 +1497,42 @@ const crmBookingLimiter = rateLimit({
     message: { success: false, error: 'Too many booking attempts from this network. Please contact us directly.' },
 });
 
+// Shared gate for every CRM mutation. A caller must present either a voice
+// session token minted after reCAPTCHA, or a reCAPTCHA token for a direct
+// browser request. Booking consumes the session token; lead capture and
+// calendar events can share the session before the booking call consumes it.
+async function authorizeCrmRequest(
+    req: express.Request,
+    expectedSiteKey: string,
+    consumeSessionToken: boolean,
+): Promise<{ ok: true } | { ok: false; status: number; error: string }> {
+    const sessionToken = (req.headers['x-voice-session-token'] as string) || req.body?.sessionToken;
+    const recaptchaToken = req.body?.recaptchaToken;
+
+    if (sessionToken) {
+        const sessionCheck = verifyAndConsumeVoiceSessionToken(sessionToken, expectedSiteKey, consumeSessionToken);
+        if (!sessionCheck.ok) {
+            return {
+                ok: false,
+                status: 401,
+                error: sessionCheck.reason === 'token_already_used'
+                    ? 'An appointment has already been submitted for this session.'
+                    : 'Invalid or expired voice session. Please restart the call to book.',
+            };
+        }
+        return { ok: true };
+    }
+    if (recaptchaToken) {
+        const recaptchaCheck = await verifyGoogleRecaptcha(recaptchaToken, requestIp(req));
+        if (!recaptchaCheck.ok) {
+            const status = recaptchaCheck.reason === 'not_configured' || recaptchaCheck.reason === 'unavailable' ? 503 : 403;
+            return { ok: false, status, error: 'Verification challenge failed. Please try again.' };
+        }
+        return { ok: true };
+    }
+    return { ok: false, status: 401, error: 'Unauthorized: This action requires a verified session.' };
+}
+
 // Medspa CRM booking endpoint -- leads land in the Medspa_Leads worksheet
 app.post('/api/medspa/crm', crmBookingLimiter, async (req, res) => {
     try {
@@ -1455,26 +1543,9 @@ app.post('/api/medspa/crm', crmBookingLimiter, async (req, res) => {
                     return res.status(400).json({ success: false, error: validation.error });
                 }
 
-                const sessionToken = (req.headers['x-voice-session-token'] as string) || req.body.sessionToken;
-                const recaptchaToken = req.body.recaptchaToken;
-
-                if (sessionToken) {
-                    const sessionCheck = verifyAndConsumeVoiceSessionToken(sessionToken, 'elevation');
-                    if (!sessionCheck.ok) {
-                        return res.status(401).json({
-                            success: false,
-                            error: sessionCheck.reason === 'token_already_used'
-                                ? 'An appointment has already been submitted for this session.'
-                                : 'Invalid or expired voice session. Please restart the call to book.'
-                        });
-                    }
-                } else if (recaptchaToken) {
-                    const recaptchaCheck = await verifyGoogleRecaptcha(recaptchaToken, requestIp(req));
-                    if (!recaptchaCheck.ok) {
-                        return res.status(403).json({ success: false, error: 'Verification challenge failed. Please try again.' });
-                    }
-                } else {
-                    return res.status(401).json({ success: false, error: 'Unauthorized: Booking requires a verified session.' });
+                const auth = await authorizeCrmRequest(req, 'elevation', true);
+                if (!auth.ok) {
+                    return res.status(auth.status).json({ success: false, error: auth.error });
                 }
 
                 return res.json(await bookConsultation({
@@ -1482,19 +1553,29 @@ app.post('/api/medspa/crm', crmBookingLimiter, async (req, res) => {
                     companyName: req.body.data.companyName || 'ÉLÉVATION MedSpa'
                 }, 'Medspa_Leads'));
             }
-            case 'add_crm_lead':
+            case 'add_crm_lead': {
+                const auth = await authorizeCrmRequest(req, 'elevation', false);
+                if (!auth.ok) {
+                    return res.status(auth.status).json({ success: false, error: auth.error });
+                }
                 return res.json(await addCRMLead({
                     ...req.body.data,
                     source: 'Aura Voice AI'
                 }, 'Medspa_Leads'));
-            case 'create_calendar_event':
+            }
+            case 'create_calendar_event': {
+                const auth = await authorizeCrmRequest(req, 'elevation', false);
+                if (!auth.ok) {
+                    return res.status(auth.status).json({ success: false, error: auth.error });
+                }
                 return res.json(await createConsultationEvent(req.body.event));
+            }
             default:
                 return res.status(400).json({ success: false, error: `Unknown action: ${req.body.action}` });
         }
     } catch (error: any) {
         console.error('Medspa booking error:', error);
-        res.status(500).json({ success: false, error: error.message || 'Failed to complete booking.' });
+        res.status(500).json({ success: false, error: 'Failed to complete booking.' });
     }
 });
 
@@ -1508,26 +1589,9 @@ app.post('/api/plumber/crm', crmBookingLimiter, async (req, res) => {
                     return res.status(400).json({ success: false, error: validation.error });
                 }
 
-                const sessionToken = (req.headers['x-voice-session-token'] as string) || req.body.sessionToken;
-                const recaptchaToken = req.body.recaptchaToken;
-
-                if (sessionToken) {
-                    const sessionCheck = verifyAndConsumeVoiceSessionToken(sessionToken, 'joes');
-                    if (!sessionCheck.ok) {
-                        return res.status(401).json({
-                            success: false,
-                            error: sessionCheck.reason === 'token_already_used'
-                                ? 'An appointment has already been submitted for this session.'
-                                : 'Invalid or expired voice session. Please restart the call to book.'
-                        });
-                    }
-                } else if (recaptchaToken) {
-                    const recaptchaCheck = await verifyGoogleRecaptcha(recaptchaToken, requestIp(req));
-                    if (!recaptchaCheck.ok) {
-                        return res.status(403).json({ success: false, error: 'Verification challenge failed. Please try again.' });
-                    }
-                } else {
-                    return res.status(401).json({ success: false, error: 'Unauthorized: Booking requires a verified session.' });
+                const auth = await authorizeCrmRequest(req, 'joes', true);
+                if (!auth.ok) {
+                    return res.status(auth.status).json({ success: false, error: auth.error });
                 }
 
                 return res.json(await bookConsultation({
@@ -1536,19 +1600,29 @@ app.post('/api/plumber/crm', crmBookingLimiter, async (req, res) => {
                     companyName: req.body.data.companyName || "Joe Demo's Reliable Plumbing"
                 }, 'Plumber_Leads'));
             }
-            case 'add_crm_lead':
+            case 'add_crm_lead': {
+                const auth = await authorizeCrmRequest(req, 'joes', false);
+                if (!auth.ok) {
+                    return res.status(auth.status).json({ success: false, error: auth.error });
+                }
                 return res.json(await addCRMLead({
                     ...req.body.data,
                     source: 'Aura Voice AI'
                 }, 'Plumber_Leads'));
-            case 'create_calendar_event':
+            }
+            case 'create_calendar_event': {
+                const auth = await authorizeCrmRequest(req, 'joes', false);
+                if (!auth.ok) {
+                    return res.status(auth.status).json({ success: false, error: auth.error });
+                }
                 return res.json(await createConsultationEvent(req.body.event));
+            }
             default:
                 return res.status(400).json({ success: false, error: `Unknown action: ${req.body.action}` });
         }
     } catch (error: any) {
         console.error('Plumber booking error:', error);
-        res.status(500).json({ success: false, error: error.message || 'Failed to complete booking.' });
+        res.status(500).json({ success: false, error: 'Failed to complete booking.' });
     }
 });
 
@@ -1558,14 +1632,15 @@ app.post('/api/medspa/realtime-session', voiceSessionLimiter, async (req, res) =
         const recaptchaToken = req.body?.recaptchaToken;
         const verification = await verifyGoogleRecaptcha(recaptchaToken, requestIp(req));
         if (!verification.ok) {
-            return res.status(403).json({ success: false, error: 'Bot verification check failed. Please refresh and try again.' });
+            const status = verification.reason === 'not_configured' || verification.reason === 'unavailable' ? 503 : 403;
+            return res.status(status).json({ success: false, error: 'Bot verification check failed. Please refresh and try again.' });
         }
         const sessionData = await createOpenAIRealtimeClientSecret();
         const sessionToken = createVoiceSessionToken('elevation');
         res.json({ ...sessionData, sessionToken });
     } catch (error: any) {
         console.error('[OpenAI Realtime] Medspa token mint error:', error.message);
-        res.status(500).json({ success: false, error: error.message || 'Failed to create realtime session.' });
+        res.status(500).json({ success: false, error: 'Failed to create realtime session.' });
     }
 });
 
@@ -1574,14 +1649,15 @@ app.post('/api/plumber/realtime-session', voiceSessionLimiter, async (req, res) 
         const recaptchaToken = req.body?.recaptchaToken;
         const verification = await verifyGoogleRecaptcha(recaptchaToken, requestIp(req));
         if (!verification.ok) {
-            return res.status(403).json({ success: false, error: 'Bot verification check failed. Please refresh and try again.' });
+            const status = verification.reason === 'not_configured' || verification.reason === 'unavailable' ? 503 : 403;
+            return res.status(status).json({ success: false, error: 'Bot verification check failed. Please refresh and try again.' });
         }
         const sessionData = await createOpenAIRealtimeClientSecret();
         const sessionToken = createVoiceSessionToken('joes');
         res.json({ ...sessionData, sessionToken });
     } catch (error: any) {
         console.error('[OpenAI Realtime] Plumber token mint error:', error.message);
-        res.status(500).json({ success: false, error: error.message || 'Failed to create realtime session.' });
+        res.status(500).json({ success: false, error: 'Failed to create realtime session.' });
     }
 });
 
@@ -1703,26 +1779,49 @@ if (fs.existsSync(indexPath) || process.env.NODE_ENV === 'production') {
     app.use(
         express.static(distPath, {
             index: false,
-            maxAge: '1y',
             // `redirect: false` stops express.static from 301-redirecting
             // /privacy -> /privacy/. The prerendered document is
             // /privacy/index.html and our own handler below serves it at the
             // canonical, trailing-slash-free URL, matching the canonical tag.
             redirect: false,
-            // The installed mime-db maps `.vcf` to the legacy text/x-vcard.
-            // Phones decide what to do with a contact card from its
-            // Content-Type, so pin the registered type (RFC 6350) and let iOS
-            // and Android open their "add contact" sheet. `send` skips its own
-            // type detection when this header is already set.
             setHeaders: (res, filePath) => {
-                if (filePath.endsWith('.vcf')) {
+                const normalized = filePath.split(path.sep).join('/');
+                if (normalized.includes('/assets/')) {
+                    // Vite fingerprints these filenames, so they can be cached forever.
+                    res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+                } else if (/\.html?$/i.test(filePath)) {
+                    res.setHeader('Cache-Control', 'no-cache');
+                } else if (/\.(txt|xml)$/i.test(filePath)) {
+                    // robots.txt, sitemap.xml, llms.txt: never cache for a year.
+                    res.setHeader('Cache-Control', 'public, max-age=0, must-revalidate');
+                } else if (filePath.endsWith('.vcf')) {
+                    // The installed mime-db maps `.vcf` to the legacy text/x-vcard.
+                    // Phones decide what to do with a contact card from its
+                    // Content-Type, so pin the registered type (RFC 6350) and let
+                    // iOS and Android open their "add contact" sheet. `send` skips
+                    // its own type detection when this header is already set.
                     res.setHeader('Content-Type', 'text/vcard; charset=utf-8');
+                    res.setHeader('Cache-Control', 'public, max-age=86400');
+                } else {
+                    // Unhashed public assets (images, worklets): short cache only.
+                    res.setHeader('Cache-Control', 'public, max-age=86400');
                 }
             },
         }),
     );
 
     const notFoundPath = path.join(distPath, '404.html');
+    const shellPath = path.join(distPath, 'shell.html');
+
+    /**
+     * Serves the empty app shell for the client-rendered demo microsites
+     * (/medspa, /plumber). The shell carries noindex metadata, so these demo
+     * businesses never compete with the real pages or inherit the homepage
+     * canonical, and its #root is empty so React mounts cleanly.
+     */
+    const sendShell = (res: express.Response) => {
+        res.sendFile(fs.existsSync(shellPath) ? shellPath : indexPath);
+    };
 
     /**
      * Serves the prerendered document for `pathname`.
@@ -1770,6 +1869,12 @@ if (fs.existsSync(indexPath) || process.env.NODE_ENV === 'production') {
             return next();
         }
 
+        // Legacy spelling of the plumbing landing page: one canonical URL.
+        if (req.path === '/for-plumbers' || req.path === '/for-plumbers/') {
+            res.redirect(301, '/plumbers');
+            return;
+        }
+
         // Demo microsites are separate app shells, not prerendered routes.
         if (
             req.path === '/medspa' ||
@@ -1777,7 +1882,7 @@ if (fs.existsSync(indexPath) || process.env.NODE_ENV === 'production') {
             req.path === '/plumber' ||
             req.path.startsWith('/plumber/')
         ) {
-            res.sendFile(indexPath);
+            sendShell(res);
             return;
         }
 
@@ -1850,7 +1955,68 @@ httpServer.on('upgrade', (request, socket, head) => {
     });
 });
 
+// Startup environment check. reCAPTCHA fails closed now, so an unset
+// RECAPTCHA_SECRET_KEY would make the voice demo return 503 only when a
+// visitor tries it. List every missing required variable at boot so the gap
+// shows up in the deploy logs. Names only; values are never printed.
+function checkStartupEnv() {
+    const isSet = (name: string) => Boolean((process.env[name] || '').trim());
+    const missing: Array<{ name: string; impact: string }> = [];
+    const requireEnv = (name: string, impact: string) => {
+        if (!isSet(name)) missing.push({ name, impact });
+    };
+
+    requireEnv('RECAPTCHA_SECRET_KEY', 'voice demo and booking fail closed with 503');
+    requireEnv('OPENAI_API_KEY', 'OpenAI Realtime voice sessions fail with 500');
+    requireEnv('GEMINI_API_KEY', 'Gemini Live voice and AI chat fail');
+    requireEnv('GOOGLE_SHEET_ID', 'CRM lead capture fails');
+    requireEnv('GOOGLE_CALENDAR_ID', 'calendar events use the service account default calendar');
+    requireEnv('AUTH_HEADER', 'send-mail webhook rejects requests');
+    requireEnv('MAIL_FROM_EMAIL', 'email sender falls back to info@example.com');
+    requireEnv('OWNER_EMAIL', 'owner notifications fall back to owner@example.com');
+    requireEnv('SELLER_LEADS_EMAIL', 'seller lead notifications fall back to sellerleads@example.com');
+    requireEnv('TURNSTILE_SECRET_KEY', '/api/reactivate fails closed with 503');
+    requireEnv('N8N_REACTIVATE_WEBHOOK_URL', '/api/reactivate returns 503');
+    requireEnv('N8N_WEBHOOK_SECRET', '/api/reactivate returns 503');
+
+    if (
+        !isSet('GOOGLE_SERVICE_ACCOUNT_JSON') &&
+        !(isSet('GOOGLE_SERVICE_ACCOUNT_EMAIL') && isSet('GOOGLE_SERVICE_ACCOUNT_PRIVATE_KEY'))
+    ) {
+        missing.push({
+            name: 'GOOGLE_SERVICE_ACCOUNT_JSON or GOOGLE_SERVICE_ACCOUNT_EMAIL + GOOGLE_SERVICE_ACCOUNT_PRIVATE_KEY',
+            impact: 'CRM and calendar calls fail',
+        });
+    }
+    if (!isSet('SESSION_SECRET') && !isSet('AUTH_SESSION_SECRET')) {
+        missing.push({
+            name: 'SESSION_SECRET or AUTH_SESSION_SECRET',
+            impact: 'voice session tokens and owner cookies reset on every restart',
+        });
+    }
+    if (!isSet('SITE_PASSPHRASE') && !isSet('SITE_PASSPHRASE_SHA256')) {
+        missing.push({
+            name: 'SITE_PASSPHRASE or SITE_PASSPHRASE_SHA256',
+            impact: '/sendmail and /reactivate stay locked with 503',
+        });
+    }
+
+    if (!missing.length) {
+        console.log('[Startup] Environment check passed: all required variables are set.');
+        return;
+    }
+
+    console.warn(`[Startup] Missing required env vars (${missing.length}):`);
+    for (const item of missing) {
+        console.warn(`[Startup]   - ${item.name}: ${item.impact}`);
+    }
+    if (!isSet('RECAPTCHA_SECRET_KEY')) {
+        console.warn('[Startup] Action needed: set RECAPTCHA_SECRET_KEY or the voice demo will return 503 in production.');
+    }
+}
+
 httpServer.listen(port, () => {
+    checkStartupEnv();
     console.log(`Server running on port ${port}`);
     console.log('Routes enabled:');
     console.log('  / -> Devobi LLC homepage');
