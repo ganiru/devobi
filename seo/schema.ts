@@ -26,6 +26,7 @@ export const ORGANIZATION_SCHEMA = {
   sameAs: [
     'https://www.linkedin.com/company/devobi-llc',
     'https://www.facebook.com/profile.php?id=61555954035710',
+    'https://www.instagram.com/devobi_ai/',
   ],
   areaServed: {
     '@type': 'Country',
