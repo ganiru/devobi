@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import RevenueCalculator from './RevenueCalculator';
 
 const RoofingIcon = () => (
   <svg className="w-[22px] h-[22px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
@@ -333,6 +334,8 @@ const LandingPage: React.FC = () => {
           </div>
         </div>
       </section>
+
+      <RevenueCalculator />
 
       <section id="pilot" className="py-0">
         <div className="wrap">

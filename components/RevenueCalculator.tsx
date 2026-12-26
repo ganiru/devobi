@@ -50,19 +50,19 @@ export default function RevenueCalculator({
       See the upside in your <span className="text-accent-ink">existing database.</span>
     </>
   ),
-  description = 'Unlike cheap lead gen where you fight over shared contacts, this is your exclusive data. See what just a 2% reactivation rate could mean for your bottom line this month.',
+  description = 'You already paid to acquire these leads — anything that comes back is found money. At a modest 2% response rate, 500 old leads means about 10 homeowners replying. If just 2 of them become jobs, here is what that is worth.',
   bullets = [
     'Zero ad spend required.',
     'Exclusive leads (they already know your brand).',
-    'Massive profit margins per job.',
+    'Illustrative only — your free pilot measures your actual response rate.',
   ],
-  defaultLeads = 2000,
-  defaultJobValue = 15000,
-  closeRate = 0.01,
-  leadsLabel = 'Dead Leads in Database',
+  defaultLeads = 500,
+  defaultJobValue = 8000,
+  closeRate = 0.004,
+  leadsLabel = 'Old Leads in Database',
   jobValueLabel = 'Average Job Value ($)',
-  resultLabel = 'Projected Recovered Revenue',
-  resultFootnote = '(assuming conservative 1% close rate)',
+  resultLabel = 'Recovered Revenue',
+  resultFootnote = '(if just 2 of every 500 old leads become jobs)',
 }: RevenueCalculatorProps) {
   // Sliders are self-contained: each page that renders this component gets its
   // own local state, so multiple calculators never share values.
@@ -73,7 +73,7 @@ export default function RevenueCalculator({
   const closePct = Math.round(closeRate * 100);
 
   return (
-    <section className="py-[88px] max-lg:py-[72px]">
+    <section className="py-[64px] max-lg:py-[56px]">
       <div className="wrap">
         <div className="bg-surface border border-line rounded-2xl p-8 lg:p-10 relative overflow-hidden">
           <div className="relative z-10">
