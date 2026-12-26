@@ -101,18 +101,10 @@ export const FAQ_SCHEMA = {
     },
     {
       '@type': 'Question',
-      name: 'Which CRM platforms does Devobi work with?',
-      acceptedAnswer: {
-        '@type': 'Answer',
-        text: 'Devobi integrates with ServiceTitan, Housecall Pro, Jobber, FieldEdge, Service Fusion, HubSpot, and Salesforce, among others. We work with your existing CRM, so there is nothing to migrate.',
-      },
-    },
-    {
-      '@type': 'Question',
       name: 'Does Devobi cost anything to get started?',
       acceptedAnswer: {
         '@type': 'Answer',
-        text: 'The first 14 days are a 100% free pilot with $0 setup fees. If we don\'t generate at least 3 qualified responses from your dormant leads, you walk away and pay nothing. Once we prove the system works, it is a flat $497/month (our Founding Partner lock-in rate, regularly $997/month) to keep the reactivation and speed-to-lead engine running. Month-to-month, cancel anytime.',
+        text: 'The first 14 days are a 100% free pilot with $0 setup fees. If we don\'t generate at least 3 qualified responses from your dormant leads, you walk away and pay nothing. Once we prove the system works, it is a flat $497/month (our Founding Partner lock-in rate, regularly $997/month) to keep the reactivation engine running. Month-to-month, cancel anytime.',
       },
     },
     {
@@ -121,14 +113,6 @@ export const FAQ_SCHEMA = {
       acceptedAnswer: {
         '@type': 'Answer',
         text: 'You keep every lead we reactivate. The contacts already belong to your business and remain in your CRM.',
-      },
-    },
-    {
-      '@type': 'Question',
-      name: 'Which trades does Devobi work with?',
-      acceptedAnswer: {
-        '@type': 'Answer',
-        text: 'Devobi serves home service contractors, with dedicated playbooks for roofers, HVAC companies, solar installers, and plumbers.',
       },
     },
   ],
