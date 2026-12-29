@@ -36,7 +36,7 @@ const Eyebrow = ({ children, dark }: { children: React.ReactNode; dark?: boolean
 const PlumbersLandingPage: React.FC = () => {
   const [isVoiceOpen, setIsVoiceOpen] = useState(false);
   return (
-    <div className="bg-cream text-ink font-sans antialiased pt-[108px]">
+    <div className="bg-cream text-ink font-sans antialiased pt-[68px]">
 
       {/* HERO */}
       <section className="py-[88px] max-lg:py-[72px]">

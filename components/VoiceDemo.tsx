@@ -112,7 +112,7 @@ const VoiceDemo: React.FC = () => {
   };
 
   return (
-    <div className="bg-cream text-ink font-sans antialiased min-h-screen pt-[108px]">
+    <div className="bg-cream text-ink font-sans antialiased min-h-screen pt-[68px]">
       <div className="wrap max-w-[720px] mx-auto px-6 py-[88px]">
         <header className="text-center mb-10">
           <p className="text-[0.76rem] tracking-[0.14em] uppercase text-muted font-semibold mb-[14px]">

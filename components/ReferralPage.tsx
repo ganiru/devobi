@@ -18,7 +18,7 @@ const STEPS = [
 
 /** Dedicated referral bounty page — the link shared in DMs and posts. */
 const ReferralPage: React.FC = () => (
-  <div className="bg-cream text-ink font-sans antialiased pt-[108px] pb-[72px]">
+  <div className="bg-cream text-ink font-sans antialiased pt-[68px] pb-[72px]">
     <section className="py-[56px]">
       <div className="wrap grid grid-cols-1 lg:grid-cols-[340px_1fr] gap-12 items-start">
         <div className="mx-auto w-full max-w-[340px]">
