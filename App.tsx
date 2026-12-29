@@ -74,7 +74,7 @@ export const AppRoutes = () => {
         Skip to main content
       </a>
       <header className="fixed top-0 left-0 w-full z-50">
-        <BountyBanner />
+        {pathname === '/' && <BountyBanner />}
         <Navbar />
       </header>
       <main id="main-content" tabIndex={-1} className="flex-grow">
