@@ -139,6 +139,7 @@ export const NOINDEX_ROUTES = [
   '/sendmail',
   '/reactivate',
   '/demovideo',
+  '/referral-terms',
 ];
 
 const metaByPath = new Map<string, SeoMeta>(SEO_ROUTES.map(r => [r.path, r]));
