@@ -69,6 +69,7 @@ const FAQ_ITEMS = [
 
 const LandingPage: React.FC = () => {
   const [submitted, setSubmitted] = useState(false);
+  const [bountyBannerVisible, setBountyBannerVisible] = useState(true);
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -99,7 +100,25 @@ const LandingPage: React.FC = () => {
   };
 
   return (
-    <div className="bg-cream text-ink font-sans antialiased pt-[68px] pb-[72px] lg:pb-0">
+    <div className="bg-cream text-ink font-sans antialiased pb-[72px] lg:pb-0">
+      {/* Referral bounty banner — offer runs through Jan 31, 2027. */}
+      {bountyBannerVisible && (
+        <div className="bg-black text-white">
+          <div className="wrap flex items-center justify-center gap-3 py-[10px] text-center">
+            <a href="#referral" className="text-[0.92rem] font-semibold no-underline text-white hover:text-gold-light transition-colors">
+              <span className="text-gold-light">💰 Earn $100</span> for introducing an HVAC, plumbing, or roofing contractor →
+            </a>
+            <button
+              type="button"
+              onClick={() => setBountyBannerVisible(false)}
+              aria-label="Dismiss referral banner"
+              className="shrink-0 text-white/60 hover:text-white text-lg leading-none bg-transparent border-0 cursor-pointer"
+            >
+              ×
+            </button>
+          </div>
+        </div>
+      )}
       <section className="py-[64px] max-lg:py-[56px]">
         <div className="wrap grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
           <div>
@@ -454,6 +473,33 @@ const LandingPage: React.FC = () => {
               <span className="text-accent-ink mx-3">·</span>
               <a href="https://devobi.com" className="text-ink no-underline hover:text-accent-ink transition-colors">devobi.com</a>
             </p>
+          </div>
+        </div>
+      </section>
+
+      {/* Referral bounty — offer runs through Jan 31, 2027. */}
+      <section id="referral" className="py-[56px] border-t border-line bg-surface">
+        <div className="wrap max-w-[760px]">
+          <Eyebrow>Referral bounty</Eyebrow>
+          <h2 className="text-ink text-[clamp(1.9rem,3.6vw,2.6rem)] font-extrabold tracking-[-0.03em] leading-[1.12] mt-[18px] mb-[14px]">
+            Earn $100 for an introduction.
+          </h2>
+          <p className="text-[1.05rem] text-muted leading-relaxed mb-4">
+            Know an HVAC, plumbing, or roofing contractor sitting on 100+ old leads or quiet estimates? Introduce us. They get a free 14-day pilot — and if they complete the pilot, become a paying client, and their first payment clears, I'll send you $100.
+          </p>
+          <p className="text-[1.05rem] text-muted leading-relaxed mb-6">
+            No selling, just the introduction. Offer runs through January 31, 2027.
+          </p>
+          <div className="flex flex-wrap items-center gap-4">
+            <a
+              href="mailto:info@devobi.com?subject=Referral%20introduction%20%E2%80%94%20%24100%20bounty"
+              className="inline-flex items-center justify-center font-semibold text-[0.95rem] no-underline rounded-full px-[26px] py-[13px] bg-accent text-black hover:bg-gold-light transition-colors"
+            >
+              Make an introduction →
+            </a>
+            <span className="text-[0.95rem] text-muted">
+              or DM <a href="https://www.instagram.com/devobi_ai" target="_blank" rel="noopener noreferrer" className="text-ink font-semibold no-underline hover:text-accent-ink transition-colors">@devobi_ai</a> “BOUNTY”
+            </span>
           </div>
         </div>
       </section>
