@@ -1337,6 +1337,89 @@ app.post('/api/lead', leadLimiter, async (req, res) => {
     return res.status(200).json({ success: true });
 });
 
+// Referral bounty introductions (`POST /api/bounty`) — same shape as
+// /api/lead: rate-limited, origin-checked, honeypot, server-owned recipients
+// and message bodies. Owner gets the introduction details; the referrer gets
+// a confirmation explaining Devobi will follow up.
+const BOUNTY_INTRO_METHODS: Record<string, string> = {
+    'group-email': 'Group email',
+    'group-text': 'Group text',
+    'permission-to-contact': 'Permission to contact (mention my name)',
+};
+
+app.post('/api/bounty', leadLimiter, async (req, res) => {
+    const declaredLength = Number(req.headers['content-length'] || 0);
+    if (Number.isFinite(declaredLength) && declaredLength > MAX_LEAD_BODY_BYTES) {
+        return res.status(413).json({ success: false, error: 'payload_too_large' });
+    }
+    if (!req.is('application/json')) {
+        return res.status(415).json({ success: false, error: 'unsupported_content_type' });
+    }
+    if (!isSiteOrigin(req)) {
+        return res.status(403).json({ success: false, error: 'forbidden' });
+    }
+    const body = req.body;
+    if (!body || typeof body !== 'object' || Array.isArray(body)) {
+        return res.status(400).json({ success: false, error: 'invalid_body' });
+    }
+    if (cleanField(body._honey, 100)) {
+        return res.status(200).json({ success: true });
+    }
+    const fields = {
+        name: cleanField(body.name, 120, true),
+        email: cleanField(body.email, 200, true).toLowerCase(),
+        businessName: cleanField(body.businessName, 160, true),
+        contractorName: cleanField(body.contractorName, 120, true),
+        relationship: cleanField(body.relationship, 300, true),
+        introMethod: BOUNTY_INTRO_METHODS[cleanField(body.introMethod, 40, true)] || '',
+    };
+    if (!fields.name || !EMAIL_PATTERN.test(fields.email) || !fields.businessName || !fields.relationship || !fields.introMethod) {
+        return res.status(400).json({ success: false, error: 'invalid_fields' });
+    }
+    try {
+        await sendEmail({
+            from: defaultEmailFrom,
+            to: ownerLeadEmail,
+            subject: `New Referral Bounty Introduction — ${fields.businessName}`,
+            text: [
+                `Referrer: ${fields.name} <${fields.email}>`,
+                `Contractor business: ${fields.businessName}`,
+                `Contractor name: ${fields.contractorName || '(not given)'}`,
+                `How they know the contractor: ${fields.relationship}`,
+                `Introduction method: ${fields.introMethod}`,
+            ].join('\n'),
+            html: `<div>
+          <h2>New Referral Bounty Introduction</h2>
+          <p><strong>Referrer:</strong> ${escapeHtmlText(fields.name)} (${escapeHtmlText(fields.email)})</p>
+          <p><strong>Contractor business:</strong> ${escapeHtmlText(fields.businessName)}</p>
+          <p><strong>Contractor name:</strong> ${escapeHtmlText(fields.contractorName || '(not given)')}</p>
+          <p><strong>How they know the contractor:</strong> ${escapeHtmlText(fields.relationship)}</p>
+          <p><strong>Introduction method:</strong> ${escapeHtmlText(fields.introMethod)}</p>
+        </div>`,
+        });
+    } catch (error) {
+        console.error('[Bounty] owner notification failed:', error instanceof Error ? error.message : error);
+        return res.status(502).json({ success: false, error: 'send_failed' });
+    }
+    try {
+        await sendEmail({
+            from: defaultEmailFrom,
+            to: fields.email,
+            subject: 'Your Devobi referral introduction — received',
+            text: `Hi ${fields.name},\n\nThanks for introducing ${fields.businessName}. Devobi will follow up by email to confirm your referral is attributed to you and to arrange the introduction (${fields.introMethod.toLowerCase()}).\n\nQuick recap: the $100 bounty is paid after the contractor completes the free 14-day pilot, becomes a paying client, and their first payment clears. Terms: https://devobi.com/referral-terms\n\nBest regards,\nDevobi`,
+            html: `<div>
+            Hi ${escapeHtmlText(fields.name)},
+            <p>Thanks for introducing <strong>${escapeHtmlText(fields.businessName)}</strong>. Devobi will follow up by email to confirm your referral is attributed to you and to arrange the introduction (${escapeHtmlText(fields.introMethod.toLowerCase())}).</p>
+            <p>Quick recap: the $100 bounty is paid after the contractor completes the free 14-day pilot, becomes a paying client, and their first payment clears. <a href="https://devobi.com/referral-terms">Referral terms</a></p>
+            <p>Best regards,<br>Devobi</p>
+          </div>`,
+        });
+    } catch (error) {
+        console.error('[Bounty] referrer confirmation failed:', error instanceof Error ? error.message : error);
+    }
+    return res.status(200).json({ success: true });
+});
+
 // --- Voice Agent Anti-Bot, Rate Limiting & Verification Infrastructure ---
 // No hardcoded fallback salt: a known default would let anyone forge a voice
 // session token. Without SESSION_SECRET a per-process key is used, so tokens

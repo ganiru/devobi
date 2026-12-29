@@ -69,7 +69,9 @@ const FAQ_ITEMS = [
 
 const LandingPage: React.FC = () => {
   const [submitted, setSubmitted] = useState(false);
-  const [bountyBannerVisible, setBountyBannerVisible] = useState(true);
+  const [bountyFormOpen, setBountyFormOpen] = useState(false);
+  const [bountySubmitted, setBountySubmitted] = useState(false);
+  const [bountyError, setBountyError] = useState(false);
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -99,26 +101,29 @@ const LandingPage: React.FC = () => {
     }
   };
 
+  const handleBountySubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    setBountyError(false);
+    const data = new FormData(e.currentTarget);
+    const res = await fetch('/api/bounty', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        name: String(data.get('name') || ''),
+        email: String(data.get('email') || ''),
+        businessName: String(data.get('businessName') || ''),
+        contractorName: String(data.get('contractorName') || ''),
+        relationship: String(data.get('relationship') || ''),
+        introMethod: String(data.get('introMethod') || ''),
+        _honey: String(data.get('_honey') || ''),
+      }),
+    }).catch(() => null);
+    if (res && res.ok) setBountySubmitted(true);
+    else setBountyError(true);
+  };
+
   return (
-    <div className="bg-cream text-ink font-sans antialiased pb-[72px] lg:pb-0">
-      {/* Referral bounty banner — offer runs through Jan 31, 2027. */}
-      {bountyBannerVisible && (
-        <div className="bg-black text-white">
-          <div className="wrap flex items-center justify-center gap-3 py-[10px] text-center">
-            <a href="#referral" className="text-[0.92rem] font-semibold no-underline text-white hover:text-gold-light transition-colors">
-              <span className="text-gold-light">💰 Earn $100</span> for introducing an HVAC, plumbing, or roofing contractor →
-            </a>
-            <button
-              type="button"
-              onClick={() => setBountyBannerVisible(false)}
-              aria-label="Dismiss referral banner"
-              className="shrink-0 text-white/60 hover:text-white text-lg leading-none bg-transparent border-0 cursor-pointer"
-            >
-              ×
-            </button>
-          </div>
-        </div>
-      )}
+    <div className="bg-cream text-ink font-sans antialiased pt-[108px] pb-[72px] lg:pb-0">
       <section className="py-[64px] max-lg:py-[56px]">
         <div className="wrap grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
           <div>
@@ -321,6 +326,68 @@ const LandingPage: React.FC = () => {
         </div>
       </section>
 
+      {/* Referral bounty — offer runs through Jan 31, 2027. */}
+      <section id="referral" className="py-[56px] border-t border-line bg-surface">
+        <div className="wrap max-w-[760px]">
+          <Eyebrow>Referral bounty</Eyebrow>
+          <h2 className="text-ink text-[clamp(1.9rem,3.6vw,2.6rem)] font-extrabold tracking-[-0.03em] leading-[1.12] mt-[18px] mb-[14px]">
+            Earn $100 for an introduction.
+          </h2>
+          <p className="text-[1.05rem] text-muted leading-relaxed mb-4">
+            Know an HVAC, plumbing, or roofing contractor sitting on 100+ old leads or quiet estimates? Introduce us. They get a free 14-day pilot — and if they complete the pilot, become a paying client, and their first payment clears, I'll send you $100.
+          </p>
+          <p className="text-[1.05rem] text-muted leading-relaxed mb-6">
+            No selling, just the introduction. Offer runs through January 31, 2027.{' '}
+            <a href="/referral-terms" className="text-ink font-semibold underline hover:text-accent-ink transition-colors">Referral terms</a>
+          </p>
+          {bountySubmitted ? (
+            <div className="bg-panel border border-panel-line rounded-[6px] p-8">
+              <div className="text-[1.25rem] font-extrabold text-panel-ink mb-2">Thanks — introduction received.</div>
+              <p className="text-panel-muted leading-relaxed">
+                Devobi will follow up by email to confirm your referral is attributed to you and to arrange the introduction. If the contractor completes the free pilot, becomes a paying client, and their first payment clears, we'll send your $100.
+              </p>
+            </div>
+          ) : !bountyFormOpen ? (
+            <div className="flex flex-wrap items-center gap-4">
+              <button
+                type="button"
+                onClick={() => setBountyFormOpen(true)}
+                className="inline-flex items-center justify-center font-semibold text-[0.95rem] rounded-full px-[26px] py-[13px] bg-accent text-black hover:bg-gold-light transition-colors border-0 cursor-pointer"
+              >
+                Make an introduction →
+              </button>
+              <span className="text-[0.95rem] text-muted">
+                or DM <a href="https://www.instagram.com/devobi_ai" target="_blank" rel="noopener noreferrer" className="text-ink font-semibold no-underline hover:text-accent-ink transition-colors">@devobi_ai</a> “BOUNTY”
+              </span>
+            </div>
+          ) : (
+            <form onSubmit={handleBountySubmit} className="bg-panel border border-panel-line rounded-[6px] p-8 flex flex-col gap-3">
+              <input type="text" name="_honey" tabIndex={-1} autoComplete="off" className="hidden" aria-hidden="true" />
+              <input type="text" name="name" placeholder="Your name" required className="w-full px-5 py-[13px] text-[0.95rem] bg-black/30 border border-panel-line text-panel-ink placeholder:text-panel-muted/60 outline-none focus:ring-2 focus:ring-accent transition-all" />
+              <input type="email" name="email" placeholder="Your email address" required className="w-full px-5 py-[13px] text-[0.95rem] bg-black/30 border border-panel-line text-panel-ink placeholder:text-panel-muted/60 outline-none focus:ring-2 focus:ring-accent transition-all" />
+              <input type="text" name="businessName" placeholder="Contractor's business name" required className="w-full px-5 py-[13px] text-[0.95rem] bg-black/30 border border-panel-line text-panel-ink placeholder:text-panel-muted/60 outline-none focus:ring-2 focus:ring-accent transition-all" />
+              <input type="text" name="contractorName" placeholder="Contractor's name (optional)" className="w-full px-5 py-[13px] text-[0.95rem] bg-black/30 border border-panel-line text-panel-ink placeholder:text-panel-muted/60 outline-none focus:ring-2 focus:ring-accent transition-all" />
+              <input type="text" name="relationship" placeholder="How you know the contractor" required className="w-full px-5 py-[13px] text-[0.95rem] bg-black/30 border border-panel-line text-panel-ink placeholder:text-panel-muted/60 outline-none focus:ring-2 focus:ring-accent transition-all" />
+              <select name="introMethod" required defaultValue="" className="w-full px-5 py-[13px] text-[0.95rem] bg-black/30 border border-panel-line text-panel-ink outline-none focus:ring-2 focus:ring-accent transition-all appearance-none">
+                <option value="" disabled>Introduction method</option>
+                <option value="group-email">Group email</option>
+                <option value="group-text">Group text</option>
+                <option value="permission-to-contact">Permission to contact (mention my name)</option>
+              </select>
+              {bountyError && (
+                <p className="text-[0.9rem] text-red-400">Something went wrong sending that. Please try again, or email info@devobi.com.</p>
+              )}
+              <button type="submit" className="w-full font-semibold text-[0.95rem] rounded-full px-[26px] py-[13px] bg-accent text-black hover:bg-gold-light transition-colors border-0 cursor-pointer">
+                Submit introduction →
+              </button>
+              <p className="text-[0.82rem] text-panel-muted text-center">
+                By submitting you agree to the <a href="/referral-terms" className="underline text-panel-ink">referral terms</a>.
+              </p>
+            </form>
+          )}
+        </div>
+      </section>
+
       <section className="py-0">
         <div className="wrap">
           <div className="bg-surface border border-accent/25 rounded-[6px] px-8 py-6 max-lg:p-[24px_20px] grid grid-cols-1 lg:grid-cols-[1fr_auto] gap-5 items-center">
@@ -473,33 +540,6 @@ const LandingPage: React.FC = () => {
               <span className="text-accent-ink mx-3">·</span>
               <a href="https://devobi.com" className="text-ink no-underline hover:text-accent-ink transition-colors">devobi.com</a>
             </p>
-          </div>
-        </div>
-      </section>
-
-      {/* Referral bounty — offer runs through Jan 31, 2027. */}
-      <section id="referral" className="py-[56px] border-t border-line bg-surface">
-        <div className="wrap max-w-[760px]">
-          <Eyebrow>Referral bounty</Eyebrow>
-          <h2 className="text-ink text-[clamp(1.9rem,3.6vw,2.6rem)] font-extrabold tracking-[-0.03em] leading-[1.12] mt-[18px] mb-[14px]">
-            Earn $100 for an introduction.
-          </h2>
-          <p className="text-[1.05rem] text-muted leading-relaxed mb-4">
-            Know an HVAC, plumbing, or roofing contractor sitting on 100+ old leads or quiet estimates? Introduce us. They get a free 14-day pilot — and if they complete the pilot, become a paying client, and their first payment clears, I'll send you $100.
-          </p>
-          <p className="text-[1.05rem] text-muted leading-relaxed mb-6">
-            No selling, just the introduction. Offer runs through January 31, 2027.
-          </p>
-          <div className="flex flex-wrap items-center gap-4">
-            <a
-              href="mailto:info@devobi.com?subject=Referral%20introduction%20%E2%80%94%20%24100%20bounty"
-              className="inline-flex items-center justify-center font-semibold text-[0.95rem] no-underline rounded-full px-[26px] py-[13px] bg-accent text-black hover:bg-gold-light transition-colors"
-            >
-              Make an introduction →
-            </a>
-            <span className="text-[0.95rem] text-muted">
-              or DM <a href="https://www.instagram.com/devobi_ai" target="_blank" rel="noopener noreferrer" className="text-ink font-semibold no-underline hover:text-accent-ink transition-colors">@devobi_ai</a> “BOUNTY”
-            </span>
           </div>
         </div>
       </section>

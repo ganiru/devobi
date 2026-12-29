@@ -55,7 +55,7 @@ const FreePilot: React.FC = () => {
     };
 
     return (
-        <main className="min-h-screen pt-[68px] bg-cream text-ink font-sans antialiased">
+        <main className="min-h-screen pt-[108px] bg-cream text-ink font-sans antialiased">
       <section className="py-[88px] max-lg:py-[72px]">
         <div className="wrap">
                 {/* Header */}

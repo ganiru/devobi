@@ -104,7 +104,7 @@ const VoiceLandingPage: React.FC = () => {
   };
 
   return (
-    <div className="bg-cream text-ink font-sans antialiased pt-[68px]">
+    <div className="bg-cream text-ink font-sans antialiased pt-[108px]">
       <section className="py-[88px] max-lg:py-[72px]">
         <div className="wrap max-w-[760px] text-center mx-auto">
           <Eyebrow>AI Voice Agent</Eyebrow>

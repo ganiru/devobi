@@ -2,6 +2,8 @@ import React, { useEffect } from 'react';
 import { BrowserRouter, Routes, Route, Link, useLocation } from 'react-router-dom';
 import { ThemeProvider } from './components/ThemeContext';
 import Navbar from './components/Navbar';
+import BountyBanner from './components/BountyBanner';
+import ReferralTerms from './components/ReferralTerms';
 import LandingPage from './components/LandingPage';
 import Chatbot from './components/Chatbot';
 import Privacy from './components/Privacy';
@@ -71,12 +73,14 @@ export const AppRoutes = () => {
         Skip to main content
       </a>
       <header className="fixed top-0 left-0 w-full z-50">
+        <BountyBanner />
         <Navbar />
       </header>
       <main id="main-content" tabIndex={-1} className="flex-grow">
         <Routes>
           <Route path="/" element={<LandingPage />} />
           <Route path="/privacy" element={<Privacy />} />
+          <Route path="/referral-terms" element={<ReferralTerms />} />
           <Route path="/workflow-audit" element={<WorkflowAudit />} />
           <Route path="/demo-lead-form" element={<DemoLeadForm />} />
           <Route path="/founding" element={<Founding />} />
