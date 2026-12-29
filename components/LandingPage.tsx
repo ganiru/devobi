@@ -351,7 +351,7 @@ const LandingPage: React.FC = () => {
             Earn $100 for an introduction.
           </h2>
           <p className="text-[1.05rem] text-muted leading-relaxed mb-4">
-            Know an HVAC, plumbing, or roofing contractor sitting on 100+ old leads or quiet estimates? Introduce us. They get a free 14-day pilot — and if they complete the pilot, become a paying client, and their first payment clears, I'll send you $100.
+            Know a US-based HVAC, plumbing, or roofing contractor sitting on 100+ old leads or quiet estimates? Introduce us. They get a free 14-day pilot — and if they complete the pilot, become a paying client, and their first payment clears, I'll send you $100.
           </p>
           <p className="text-[1.05rem] text-muted leading-relaxed mb-6">
             No selling, just the introduction. Offer runs through January 31, 2027.{' '}

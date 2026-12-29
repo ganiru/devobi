@@ -12,7 +12,7 @@ const ReferralTerms: React.FC = () => (
 
     <h2 className="text-ink text-xl font-extrabold mt-8 mb-3">Eligibility</h2>
     <ul className="list-disc pl-6 flex flex-col gap-2 leading-relaxed">
-      <li>The referred business must be an HVAC, plumbing, or roofing contractor with at least 100 past leads or open estimates.</li>
+      <li>The referred business must be a US-based HVAC, plumbing, or roofing contractor with at least 100 past leads or open estimates.</li>
       <li>You must make a genuine introduction — a group email, a group text, or the contractor's permission for Devobi to contact them and mention your name.</li>
       <li>You cannot refer your own business, a business you own or work for, or yourself.</li>
       <li>Introductions must be submitted through the referral form (or by DM) on or before January 31, 2027.</li>
