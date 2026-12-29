@@ -4,6 +4,7 @@ import { ThemeProvider } from './components/ThemeContext';
 import Navbar from './components/Navbar';
 import BountyBanner from './components/BountyBanner';
 import ReferralTerms from './components/ReferralTerms';
+import ReferralPage from './components/ReferralPage';
 import LandingPage from './components/LandingPage';
 import Chatbot from './components/Chatbot';
 import Privacy from './components/Privacy';
@@ -80,6 +81,7 @@ export const AppRoutes = () => {
         <Routes>
           <Route path="/" element={<LandingPage />} />
           <Route path="/privacy" element={<Privacy />} />
+          <Route path="/referral" element={<ReferralPage />} />
           <Route path="/referral-terms" element={<ReferralTerms />} />
           <Route path="/workflow-audit" element={<WorkflowAudit />} />
           <Route path="/demo-lead-form" element={<DemoLeadForm />} />

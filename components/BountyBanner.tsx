@@ -14,7 +14,7 @@ const BountyBanner: React.FC = () => {
           💰 Earn $100 for introducing an HVAC, plumbing, or roofing contractor
         </p>
         <a
-          href="/#referral"
+          href="/referral"
           className="shrink-0 text-[0.82rem] font-bold no-underline bg-black text-gold-light rounded-full px-3.5 py-1 hover:bg-neutral-800 transition-colors"
         >
           Refer now →

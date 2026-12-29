@@ -139,6 +139,7 @@ export const NOINDEX_ROUTES = [
   '/sendmail',
   '/reactivate',
   '/demovideo',
+  '/referral',
   '/referral-terms',
 ];
 
