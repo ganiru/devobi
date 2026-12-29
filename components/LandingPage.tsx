@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
 import RevenueCalculator from './RevenueCalculator';
-import BountyForm from './BountyForm';
 
 const RoofingIcon = () => (
   <svg className="w-[22px] h-[22px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
@@ -70,7 +69,6 @@ const FAQ_ITEMS = [
 
 const LandingPage: React.FC = () => {
   const [submitted, setSubmitted] = useState(false);
-  const [bountyFormOpen, setBountyFormOpen] = useState(false);
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -330,22 +328,17 @@ const LandingPage: React.FC = () => {
             No selling, just the introduction. Offer runs through January 31, 2027.{' '}
             <a href="/referral-terms" className="text-ink font-semibold underline hover:text-accent-ink transition-colors">Referral terms</a>
           </p>
-          {!bountyFormOpen ? (
-            <div className="flex flex-wrap items-center gap-4">
-              <button
-                type="button"
-                onClick={() => setBountyFormOpen(true)}
-                className="inline-flex items-center justify-center font-semibold text-[0.95rem] rounded-full px-[26px] py-[13px] bg-accent text-black hover:bg-gold-light transition-colors border-0 cursor-pointer"
-              >
-                Make an introduction →
-              </button>
-              <span className="text-[0.95rem] text-muted">
-                or DM <a href="https://www.instagram.com/devobi_ai" target="_blank" rel="noopener noreferrer" className="text-ink font-semibold no-underline hover:text-accent-ink transition-colors">@devobi_ai</a> “BOUNTY”
-              </span>
-            </div>
-          ) : (
-            <BountyForm />
-          )}
+          <div className="flex flex-wrap items-center gap-4">
+            <a
+              href="/referral"
+              className="inline-flex items-center justify-center font-semibold text-[0.95rem] rounded-full px-[26px] py-[13px] bg-accent text-black hover:bg-gold-light transition-colors no-underline"
+            >
+              Make an introduction →
+            </a>
+            <span className="text-[0.95rem] text-muted">
+              or DM <a href="https://www.instagram.com/devobi_ai" target="_blank" rel="noopener noreferrer" className="text-ink font-semibold no-underline hover:text-accent-ink transition-colors">@devobi_ai</a> “BOUNTY”
+            </span>
+          </div>
           </div>
         </div>
       </section>
