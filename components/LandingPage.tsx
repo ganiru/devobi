@@ -334,7 +334,18 @@ const LandingPage: React.FC = () => {
 
       {/* Referral bounty — offer runs through Jan 31, 2027. */}
       <section id="referral" className="py-[56px] border-t border-line bg-surface">
-        <div className="wrap max-w-[760px]">
+        <div className="wrap grid grid-cols-1 lg:grid-cols-[340px_1fr] gap-12 items-start">
+          <div className="mx-auto w-full max-w-[340px]">
+            <video
+              controls
+              preload="none"
+              poster="/images/bounty-referral-poster.jpg"
+              className="w-full aspect-[9/16] object-cover rounded-[10px] border border-line bg-black"
+            >
+              <source src="/videos/bounty-referral.mp4" type="video/mp4" />
+            </video>
+          </div>
+          <div>
           <Eyebrow>Referral bounty</Eyebrow>
           <h2 className="text-ink text-[clamp(1.9rem,3.6vw,2.6rem)] font-extrabold tracking-[-0.03em] leading-[1.12] mt-[18px] mb-[14px]">
             Earn $100 for an introduction.
@@ -412,6 +423,7 @@ const LandingPage: React.FC = () => {
               </p>
             </form>
           )}
+          </div>
         </div>
       </section>
 
