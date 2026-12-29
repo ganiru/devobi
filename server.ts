@@ -1346,6 +1346,17 @@ const BOUNTY_INTRO_METHODS: Record<string, string> = {
     'group-text': 'Group text',
     'permission-to-contact': 'Permission to contact (mention my name)',
 };
+const BOUNTY_BUSINESS_TYPES: Record<string, string> = {
+    hvac: 'HVAC',
+    plumber: 'Plumber',
+    roofer: 'Roofer',
+    other: 'Other',
+};
+const BOUNTY_HAS_LEADS: Record<string, string> = {
+    yes: 'Yes',
+    no: 'No',
+    'not-sure': 'Not sure',
+};
 
 app.post('/api/bounty', leadLimiter, async (req, res) => {
     const declaredLength = Number(req.headers['content-length'] || 0);
@@ -1372,8 +1383,21 @@ app.post('/api/bounty', leadLimiter, async (req, res) => {
         contractorName: cleanField(body.contractorName, 120, true),
         relationship: cleanField(body.relationship, 300, true),
         introMethod: BOUNTY_INTRO_METHODS[cleanField(body.introMethod, 40, true)] || '',
+        contractorPhone: cleanField(body.contractorPhone, 40, true),
+        contractorEmail: cleanField(body.contractorEmail, 200, true).toLowerCase(),
+        businessType: BOUNTY_BUSINESS_TYPES[cleanField(body.businessType, 40, true)] || '',
+        hasLeads: BOUNTY_HAS_LEADS[cleanField(body.hasLeads, 40, true)] || '',
+        notes: cleanField(body.notes, 2000),
+        consentConfirmed: body.consentConfirmed === true,
     };
-    if (!fields.name || !EMAIL_PATTERN.test(fields.email) || !fields.businessName || !fields.relationship || !fields.introMethod) {
+    if (!fields.name || !EMAIL_PATTERN.test(fields.email) || !fields.businessName || !fields.relationship || !fields.introMethod || !fields.businessType || !fields.hasLeads || !fields.consentConfirmed) {
+        return res.status(400).json({ success: false, error: 'invalid_fields' });
+    }
+    // At least one way to reach the contractor, and a given email must be valid.
+    if (!fields.contractorPhone && !fields.contractorEmail) {
+        return res.status(400).json({ success: false, error: 'missing_contractor_contact' });
+    }
+    if (fields.contractorEmail && !EMAIL_PATTERN.test(fields.contractorEmail)) {
         return res.status(400).json({ success: false, error: 'invalid_fields' });
     }
     try {
@@ -1387,7 +1411,13 @@ app.post('/api/bounty', leadLimiter, async (req, res) => {
                 `Contractor name: ${fields.contractorName || '(not given)'}`,
                 `How they know the contractor: ${fields.relationship}`,
                 `Introduction method: ${fields.introMethod}`,
-            ].join('\n'),
+                `Contractor phone: ${fields.contractorPhone || '(not given)'}`,
+                `Contractor email: ${fields.contractorEmail || '(not given)'}`,
+                `Type of business: ${fields.businessType}`,
+                `100+ old leads or estimates: ${fields.hasLeads}`,
+                `Consent confirmed: yes`,
+                fields.notes ? `Anything else: ${fields.notes}` : '',
+            ].filter(Boolean).join('\n'),
             html: `<div>
           <h2>New Referral Bounty Introduction</h2>
           <p><strong>Referrer:</strong> ${escapeHtmlText(fields.name)} (${escapeHtmlText(fields.email)})</p>
@@ -1395,6 +1425,12 @@ app.post('/api/bounty', leadLimiter, async (req, res) => {
           <p><strong>Contractor name:</strong> ${escapeHtmlText(fields.contractorName || '(not given)')}</p>
           <p><strong>How they know the contractor:</strong> ${escapeHtmlText(fields.relationship)}</p>
           <p><strong>Introduction method:</strong> ${escapeHtmlText(fields.introMethod)}</p>
+          <p><strong>Contractor phone:</strong> ${escapeHtmlText(fields.contractorPhone || '(not given)')}</p>
+          <p><strong>Contractor email:</strong> ${escapeHtmlText(fields.contractorEmail || '(not given)')}</p>
+          <p><strong>Type of business:</strong> ${escapeHtmlText(fields.businessType)}</p>
+          <p><strong>100+ old leads or estimates:</strong> ${escapeHtmlText(fields.hasLeads)}</p>
+          <p><strong>Consent confirmed:</strong> yes</p>
+          ${fields.notes ? `<p><strong>Anything else:</strong> ${escapeHtmlText(fields.notes).replace(/\n/g, '<br>')}</p>` : ''}
         </div>`,
         });
     } catch (error) {
@@ -1406,10 +1442,10 @@ app.post('/api/bounty', leadLimiter, async (req, res) => {
             from: defaultEmailFrom,
             to: fields.email,
             subject: 'Your Devobi referral introduction — received',
-            text: `Hi ${fields.name},\n\nThanks for introducing ${fields.businessName}. Devobi will follow up by email to confirm your referral is attributed to you and to arrange the introduction (${fields.introMethod.toLowerCase()}).\n\nQuick recap: the $100 bounty is paid after the contractor completes the free 14-day pilot, becomes a paying client, and their first payment clears. Terms: https://devobi.com/referral-terms\n\nBest regards,\nDevobi`,
+            text: `Hi ${fields.name},\n\nThanks for introducing ${fields.businessName} — we've received your referral. We'll reach out to the contractor, and we'll email you to confirm the referral is attributed to you. If anything changes on their end, just reply to this email and let us know.\n\nQuick recap: the $100 bounty is paid after the contractor completes the free 14-day pilot, becomes a paying client, and their first payment clears. Terms: https://devobi.com/referral-terms\n\nBest regards,\nDevobi`,
             html: `<div>
             Hi ${escapeHtmlText(fields.name)},
-            <p>Thanks for introducing <strong>${escapeHtmlText(fields.businessName)}</strong>. Devobi will follow up by email to confirm your referral is attributed to you and to arrange the introduction (${escapeHtmlText(fields.introMethod.toLowerCase())}).</p>
+            <p>Thanks for introducing <strong>${escapeHtmlText(fields.businessName)}</strong> — we've received your referral. We'll reach out to the contractor, and we'll email you to confirm the referral is attributed to you. If anything changes on their end, just reply to this email and let us know.</p>
             <p>Quick recap: the $100 bounty is paid after the contractor completes the free 14-day pilot, becomes a paying client, and their first payment clears. <a href="https://devobi.com/referral-terms">Referral terms</a></p>
             <p>Best regards,<br>Devobi</p>
           </div>`,
