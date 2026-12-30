@@ -53,7 +53,7 @@ const FAQ_ITEMS = [
   },
   {
     q: 'Does Devobi cost anything to get started?',
-    a: 'The first 14 days are a 100% free pilot with $0 setup fees. If we don\'t generate at least 3 qualified responses from your dormant leads, you walk away and pay nothing. Once we prove the system works, it is a flat $497/month (our Founding Partner lock-in rate, regularly $997/month) to keep the reactivation engine running. Month-to-month, cancel anytime.',
+    a: 'The first 14 days are a 100% free pilot. If we don\'t generate at least 3 qualified responses from your dormant leads, you walk away and pay nothing. Once we prove the system works, it is a flat $497/month (our Founding Partner lock-in rate, regularly $997/month) plus a one-time $497 setup fee — waived for Founding Partners — to keep the reactivation engine running. Month-to-month, cancel anytime.',
   },
   {
     q: 'Who owns the leads that Devobi reactivates?',
@@ -171,10 +171,10 @@ const LandingPage: React.FC = () => {
         <div className="wrap grid grid-cols-1 sm:grid-cols-2 gap-10">
           <div className="text-center max-sm:pb-7 max-sm:border-b border-line sm:border-r sm:pr-10 last:border-r-0">
             <div className="text-[clamp(2rem,3.4vw,2.7rem)] font-extrabold tracking-[-0.03em]">
-              <em className="not-italic text-accent-ink">$0 Setup</em>
+              <em className="not-italic text-accent-ink">$497 Setup</em>
             </div>
             <p className="text-muted text-[0.92rem] max-w-[30ch] mx-auto mt-[6px]">
-              Risk-free implementation for Founding Partners</p>
+              One-time setup, waived for Founding Partners</p>
           </div>
           <div className="text-center">
             <div className="text-[clamp(2rem,3.4vw,2.7rem)] font-extrabold tracking-[-0.03em]">
@@ -370,7 +370,7 @@ const LandingPage: React.FC = () => {
                 Hand us 50 to 500 of your coldest leads.
               </h2>
               <p className="text-[1.13rem] text-muted max-w-[56ch]">
-                If you don't get at least 3 qualified responses in 14 days, you pay nothing. No contracts. No setup fees. No risk.
+                If you don't get at least 3 qualified responses in 14 days, you pay nothing. No contracts. No risk.
               </p>
               <ul className="list-none mt-[26px] flex flex-col gap-3">
                 <li className="flex gap-3 items-start text-[0.95rem]">
@@ -393,7 +393,7 @@ const LandingPage: React.FC = () => {
                 <div className="flex items-baseline gap-2">
                   <span className="text-2xl font-extrabold text-white">$497<span className="text-sm font-normal text-slate-400">/mo</span></span>
                   <span className="text-sm text-slate-500 line-through">$997/mo</span>
-                  <span className="text-xs text-slate-400">· $0 Setup Fee</span>
+                  <span className="text-xs text-slate-400">· $497 setup, waived for Founding Partners</span>
                 </div>
                 <p className="text-xs text-slate-400 mt-1">
                   Only if we hit 3+ qualified responses in your 14-day pilot. Locked in for life. Cancel anytime.

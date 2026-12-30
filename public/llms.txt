@@ -25,8 +25,10 @@ Frisco, Texas.
 ## Pricing
 - **Free 14-Day Pilot** — Devobi reactivates 50–500 of the contractor's coldest
   leads. Guarantee: at least 3 qualified responses in 14 days, or the pilot is
-  free. $0 setup.
-- **Reactivate** — $497/mo after the pilot. No contract, cancel anytime.
+  free.
+- **Reactivate** — $497/mo after the pilot, plus a one-time $497 setup fee
+  (CRM connection, lead-list cleanup, campaign build, calendar setup) —
+  waived for Founding Partners. No contract, cancel anytime.
 - **$100 Referral Bounty** — anyone who introduces a US-based HVAC, plumbing, or
   roofing contractor with 100+ past leads earns $100 after that contractor
   completes the pilot, becomes a paying client, and their first payment clears.
