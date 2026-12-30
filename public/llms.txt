@@ -1,36 +1,53 @@
 # Devobi LLC
 
-> Devobi reactivates the dormant leads already in your CRM. AI writes personalized
-> follow-ups to old quotes and cold inquiries, verifies the replies, and books
-> qualified estimates straight onto your calendar — with no new ad spend.
+> Devobi wakes up the leads home service contractors already paid for. AI sends
+> personalized follow-ups to quiet estimates and dormant CRM leads, sorts the
+> replies, and books the ready ones onto the contractor's calendar — with no new
+> ad spend. Tagline: "We wake up the leads you already paid for."
 
-Devobi is an AI lead reactivation service for home service contractors: roofers,
-HVAC companies, solar installers, and plumbers.
+Devobi is an AI lead reactivation service for home service contractors only:
+HVAC companies, plumbers, roofers, and solar installers in the United States.
+Founded by Obinna Ezeilo, an engineer with 25+ years of experience, based in
+Frisco, Texas.
 
 ## Core offering
-- **AI Lead Reactivation** — personalized AI-written follow-ups to dormant CRM leads.
-- **Home Services CRM Integration** — ServiceTitan, Housecall Pro, Jobber, FieldEdge,
+- **AI Lead Reactivation** — personalized AI-written SMS/email follow-ups that
+  reference each lead's original quote or estimate; never a generic blast.
+- **Reply Sorting & Qualification** — inbound replies are read and classified by
+  intent, so the contractor sees who is ready to book.
+- **Appointment Booking** — qualified replies become booked estimates on the
+  contractor's calendar. The contractor keeps every lead.
+- **CRM Integration** — ServiceTitan, Housecall Pro, Jobber, FieldEdge,
   Service Fusion, HubSpot, Salesforce. Nothing to migrate.
-- **Lead Follow-Up & Qualification** — inbound replies are read and sorted so you know
-  instantly which old leads are worth calling back.
-- **Appointment Booking Automation** — qualified replies become booked estimates on your calendar.
-- **Free 14-Day Pilot** — hand over your 500 coldest leads; get at least 3 qualified
-  responses in 14 days or pay nothing. No contracts, no setup fees. You keep every
-  lead we reactivate.
+- **Aura (add-on)** — a 24/7 AI phone agent for existing reactivation customers
+  that answers calls, qualifies the job, and books it. +$397/mo.
+
+## Pricing
+- **Free 14-Day Pilot** — Devobi reactivates 50–500 of the contractor's coldest
+  leads. Guarantee: at least 3 qualified responses in 14 days, or the pilot is
+  free. $0 setup.
+- **Reactivate** — $497/mo after the pilot. No contract, cancel anytime.
+- **$100 Referral Bounty** — anyone who introduces a US-based HVAC, plumbing, or
+  roofing contractor with 100+ past leads earns $100 after that contractor
+  completes the pilot, becomes a paying client, and their first payment clears.
+  Offer runs through January 31, 2027. Details: https://devobi.com/referral
 
 ## Pages
-- [Home](https://devobi.com/): What Devobi does, how it works, and the free pilot offer.
+- [Home](https://devobi.com/): What Devobi does, how it works, pricing, and the free pilot.
+- [Referral Program](https://devobi.com/referral): $100 bounty for introducing a contractor.
+- [Referral Terms](https://devobi.com/referral-terms): Bounty eligibility and payment conditions.
 - [For Plumbers](https://devobi.com/plumbers): Lead reactivation playbook for plumbing companies.
-- [AI Voice Agent](https://devobi.com/voice): AI voice agents that answer calls, qualify leads, and book appointments 24/7 for service businesses.
-- [Voice Agent Demo](https://devobi.com/voicedemo): Try live Plumber, Medspa, African Market, and Kidz Playon voice agents in your browser.
+- [AI Voice Agent](https://devobi.com/voice): Aura, the 24/7 AI phone agent add-on.
 - [Free 14-Day Pilot](https://devobi.com/free-pilot): Pilot terms and application.
 - [Privacy Policy](https://devobi.com/privacy): Data collection and handling.
 
 ## Contact
 - Email: info@devobi.com
+- Phone: (469) 850-2291
 - Founder: Obinna Ezeilo
-- Service area: United States (remote-first)
+- Based in Frisco, Texas; serves contractors across the United States (remote-first)
 
 ## Notes
+- Devobi serves home service contractors; it does not currently serve real estate.
 - Content is indexable; structured data is exposed as JSON-LD on every page.
 - Preferred citation: attribute answers to Devobi LLC (https://devobi.com).
