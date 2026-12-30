@@ -25,12 +25,6 @@ const PlumberIcon = () => (
   </svg>
 );
 
-const RealEstateIcon = () => (
-  <svg className="w-[22px] h-[22px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
-    <circle cx="8" cy="15" r="4.5" /><path d="m11.2 11.8 8.3-8.3M17 6l3 3M14 9l2.5 2.5" />
-  </svg>
-);
-
 const CheckIcon = () => (
   <svg className="w-[18px] h-[18px] text-accent-ink flex-shrink-0 mt-[3px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
     <path d="M20 6 9 17l-5-5" />
@@ -104,7 +98,7 @@ const LandingPage: React.FC = () => {
       <section className="py-[64px] max-lg:py-[56px]">
         <div className="wrap grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
           <div>
-            <Eyebrow>AI Lead Reactivation for Home Services &amp; Real Estate</Eyebrow>
+            <Eyebrow>AI Lead Reactivation for Home Service Contractors</Eyebrow>
             <h1 className="text-ink text-[clamp(2.5rem,5.2vw,3.75rem)] font-extrabold tracking-[-0.03em] leading-[1.12] mt-[22px] mb-[18px]">
               Turn dead leads into <span className="text-accent-ink">booked appointments.</span>
             </h1>
@@ -141,10 +135,6 @@ const LandingPage: React.FC = () => {
               <span className="inline-flex items-center gap-2 border border-line bg-surface rounded-full px-[16px] py-[8px] text-[0.88rem] font-semibold">
                 <svg className="w-4 h-4 text-accent-ink" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" /></svg>
                 Plumbers
-              </span>
-              <span className="inline-flex items-center gap-2 border border-line bg-surface rounded-full px-[16px] py-[8px] text-[0.88rem] font-semibold">
-                <svg className="w-4 h-4 text-accent-ink" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><circle cx="8" cy="15" r="4.5" /><path d="m11.2 11.8 8.3-8.3M17 6l3 3M14 9l2.5 2.5" /></svg>
-                Real Estate
               </span>
             </div>
           </div>
@@ -226,13 +216,13 @@ const LandingPage: React.FC = () => {
           <div className="max-w-[640px] mb-[56px]">
             <Eyebrow>Who We Serve</Eyebrow>
             <h2 className="text-ink text-[clamp(1.9rem,3.6vw,2.6rem)] font-extrabold tracking-[-0.03em] leading-[1.12] mt-[18px] mb-[14px]">
-              Built for the trades — and real estate.
+              Built for the trades.
             </h2>
             <p className="text-[1.13rem] text-muted max-w-[56ch]">
-              High-ticket jobs, long decision cycles, and lead lists that never got worked properly — estimates, quotes, and buyer/seller leads alike. That's exactly where the engine pays for itself.
+              High-ticket jobs, long decision cycles, and lead lists that never got worked properly — estimates and quotes alike. That's exactly where the engine pays for itself.
             </p>
           </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-5">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
             <div className="bg-surface border border-line rounded-[4px] p-[24px] hover:-translate-y-[3px] hover:shadow-[0_16px_40px_-20px_rgba(0,0,0,0.5)] transition-all">
               <div className="w-[44px] h-[44px] rounded-[3px] bg-accent-soft text-accent-ink flex items-center justify-center mb-[18px]">
                 <RoofingIcon />
@@ -261,13 +251,6 @@ const LandingPage: React.FC = () => {
               <h3 className="text-ink text-[1.15rem] font-extrabold tracking-[-0.02em] mb-[10px]">Plumbers</h3>
               <p className="text-[0.93rem] text-muted leading-relaxed">A burst pipe at 11pm doesn't wait for business hours. Reactivation brings old estimates back to life — and Aura, our AI phone agent add-on, answers the calls that come in while you're on a job.</p>
             </div>
-            <div className="bg-surface border border-line rounded-[4px] p-[24px] hover:-translate-y-[3px] hover:shadow-[0_16px_40px_-20px_rgba(0,0,0,0.5)] transition-all">
-              <div className="w-[44px] h-[44px] rounded-[3px] bg-accent-soft text-accent-ink flex items-center justify-center mb-[18px]">
-                <RealEstateIcon />
-              </div>
-              <h3 className="text-ink text-[1.15rem] font-extrabold tracking-[-0.02em] mb-[10px]">Realtors &amp; Brokers</h3>
-              <p className="text-[0.93rem] text-muted leading-relaxed">Old buyer and seller leads, past listing inquiries, open-house contacts gone quiet — we wake them up with the same free 14-day pilot, so your next listing comes from leads you already have.</p>
-            </div>
           </div>
         </div>
       </section>
@@ -292,7 +275,7 @@ const LandingPage: React.FC = () => {
             <div className="border-t-2 border-line pt-[22px]">
               <span className="block text-[0.78rem] font-bold tracking-[0.15em] text-accent-ink mb-[14px]">02</span>
               <h3 className="text-ink text-[1.05rem] font-extrabold tracking-[-0.02em] mb-[8px]">AI writes &amp; verifies the outreach</h3>
-              <p className="text-[0.9rem] text-muted leading-relaxed">Every message references the lead's real history — the roof quote, the AC estimate, the listing they asked about — and a second AI checks it for accuracy. Never a generic blast.</p>
+              <p className="text-[0.9rem] text-muted leading-relaxed">Every message references the lead's real history — the roof quote, the AC estimate, the water heater you priced — and a second AI checks it for accuracy. Never a generic blast.</p>
             </div>
             <div className="border-t-2 border-line pt-[22px]">
               <span className="block text-[0.78rem] font-bold tracking-[0.15em] text-accent-ink mb-[14px]">03</span>
@@ -441,7 +424,7 @@ const LandingPage: React.FC = () => {
                 <input
                   type="text"
                   name="industry"
-                  placeholder="Your industry — roofing, HVAC, real estate, etc."
+                  placeholder="Your trade — roofing, HVAC, plumbing, etc."
                   required
                   className="w-full px-5 py-[13px] text-[0.95rem] bg-black/30 border border-panel-line text-panel-ink placeholder:text-panel-muted/60 outline-none focus:ring-2 focus:ring-accent transition-all"
                 />
@@ -486,7 +469,7 @@ const LandingPage: React.FC = () => {
               I'm Obinna Ezeilo — an AI automations engineer with 25+ years of experience, based in Frisco, TX. Devobi isn't a SaaS platform; it's hands-on. I configure the workflows and connect your CRM before you pay a dollar.
             </p>
             <p className="text-[1.05rem] text-muted leading-relaxed mb-6">
-              Contractors and realtors leave real money on the table — not from laziness, but because following up with hundreds of old estimates and leads manually is humanly impossible. That's exactly the problem AI solves well.
+              Contractors leave real money on the table — not from laziness, but because following up with hundreds of old estimates and leads manually is humanly impossible. That's exactly the problem AI solves well.
             </p>
             <p className="text-[0.8rem] font-medium tracking-[0.22em] uppercase text-muted">
               <a href="tel:+14698502291" className="text-ink no-underline hover:text-accent-ink transition-colors">(469) 850-2291</a>
@@ -510,7 +493,7 @@ const LandingPage: React.FC = () => {
             Frequently asked questions
           </h2>
           <p className="text-muted max-w-[62ch] leading-relaxed mb-10">
-            Everything contractors and realtors ask us before handing over their old lead database.
+            Everything contractors ask us before handing over their old lead database.
             Roofing, HVAC and solar contractors can also{' '}
             <a href="/plumbers" className="text-ink underline no-underline hover:underline">see the plumbing playbook</a>
             {' '}or{' '}
