@@ -53,7 +53,7 @@ const FAQ_ITEMS = [
   },
   {
     q: 'Does Devobi cost anything to get started?',
-    a: 'The first 14 days are a 100% free pilot. If we don\'t generate at least 3 qualified responses from your dormant leads, you walk away and pay nothing. Once we prove the system works, it is a flat $497/month (our Founding Partner lock-in rate, regularly $997/month) plus a one-time $497 setup fee — waived for Founding Partners — to keep the reactivation engine running. Month-to-month, cancel anytime.',
+    a: 'The first 14 days are a 100% free pilot. If we don\'t generate at least 3 qualified responses from your dormant leads, you walk away and pay nothing. Once we prove the system works, it is a flat $497/month (our Founding Partner lock-in rate, standard rate $697/month) plus a one-time $497 setup fee — waived for Founding Partners — to keep the reactivation engine running. Month-to-month, cancel anytime.',
   },
   {
     q: 'Who owns the leads that Devobi reactivates?',
@@ -392,7 +392,7 @@ const LandingPage: React.FC = () => {
                 </div>
                 <div className="flex items-baseline gap-2">
                   <span className="text-2xl font-extrabold text-white">$497<span className="text-sm font-normal text-slate-400">/mo</span></span>
-                  <span className="text-sm text-slate-500 line-through">$997/mo</span>
+                  <span className="text-sm text-slate-500 line-through">$697/mo</span>
                   <span className="text-xs text-slate-400">· $497 setup, waived for Founding Partners</span>
                 </div>
                 <p className="text-xs text-slate-400 mt-1">

@@ -104,7 +104,7 @@ export const FAQ_SCHEMA = {
       name: 'Does Devobi cost anything to get started?',
       acceptedAnswer: {
         '@type': 'Answer',
-        text: 'The first 14 days are a 100% free pilot with $0 setup fees. If we don\'t generate at least 3 qualified responses from your dormant leads, you walk away and pay nothing. Once we prove the system works, it is a flat $497/month (our Founding Partner lock-in rate, regularly $997/month) to keep the reactivation engine running. Month-to-month, cancel anytime.',
+        text: 'The first 14 days are a 100% free pilot with $0 setup fees. If we don\'t generate at least 3 qualified responses from your dormant leads, you walk away and pay nothing. Once we prove the system works, it is a flat $497/month (our Founding Partner lock-in rate, standard rate $697/month) to keep the reactivation engine running. Month-to-month, cancel anytime.',
       },
     },
     {
